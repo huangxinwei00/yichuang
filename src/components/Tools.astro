@@ -1,5 +1,13 @@
 ---
-import { book, chapters, topics, trigrams, elements, bits } from "../lib/book";
+import {
+  book,
+  chapters,
+  topics,
+  trigrams,
+  elements,
+  bits,
+  keep,
+} from "../lib/book";
 import readings from "../../data/readings.json";
 import Birth from "./Birth.astro";
 import Mark from "./Mark.astro";
@@ -117,6 +125,7 @@ const stages = [
           缩放 <input type="range" id="zoom" min="70" max="150" value="100" />
         </label>
       </div>
+      {s === "search" && <h2 class="searchHead">六十四卦</h2>}
       <div class="scroll">
         <div class="grid" id="catalog">
           {book.map((x, i) => (
@@ -129,25 +138,27 @@ const stages = [
                 (trigrams.indexOf(x.tr[1]) * 8 + trigrams.indexOf(x.tr[0]))
               }
               data-find={[
-                x.name,
-                x.full,
+                keep(x.name),
+                keep(x.full),
                 x.pinyin,
+                x.pinyin === "lv" ? "lu lü" : "",
                 x.binary,
-                "上" + x.tr[1] + "下" + x.tr[0],
-                x.judgment,
-                x.lines.join(""),
-                x.tuan,
-                x.image,
-                ...x.xiang,
-                ...x.wenyan,
+                keep(x.tr[1]) + "上" + keep(x.tr[0]) + "下",
+                "上" + keep(x.tr[1]) + "下" + keep(x.tr[0]),
+                keep(x.judgment),
+                keep(x.lines.join("")),
+                keep(x.tuan),
+                keep(x.image),
+                ...x.xiang.map(keep),
+                ...x.wenyan.map(keep),
                 readings[i]?.join(""),
               ].join(" ")}
             >
               <small>{x.num}</small>
               {i < 8 && <Art name={x.num} alt={readings[i][12]} />}
               <Mark b={x.binary} />
-              <span>{x.full}</span>
-              <b>{x.name}</b>
+              <span>{keep(x.full)}</span>
+              <b>{keep(x.name)}</b>
             </a>
           ))}
         </div>
@@ -155,13 +166,14 @@ const stages = [
       <p id="hint" />
       {s === "search" && (
         <div id="other">
+          <h2 class="searchHead">教程、十翼与词条</h2>
           {[
             ...topics.map((t, i) => [t, lessons[i], "learn/#lesson-" + i]),
             ...dict.map(([t, d]) => [t, d, "wiki/"]),
             ...scholars.map((t) => [t, "", "scholars/"]),
             ...chapters.map((c) => [
-              c.name,
-              c.blocks.flatMap((b) => b.text).join(""),
+              keep(c.name),
+              keep(c.blocks.flatMap((b) => b.text).join("")),
               "yizhuan/" + c.slug + "/",
             ]),
           ].map(([title, detail, url]) => (
@@ -185,7 +197,7 @@ const stages = [
               alt={row[j].split("|")[0]}
             />
             <small>
-              {book[i].full} · {j === 6 ? "古代寓言" : "现代案例"}
+              {keep(book[i].full)} · {j === 6 ? "古代寓言" : "现代案例"}
             </small>
             <h2>{row[j].split("|")[0]}</h2>
           </a>
@@ -200,8 +212,8 @@ const stages = [
       {chapters.map((x, i) => (
         <a class="panel" href={base + "yizhuan/" + x.slug + "/"}>
           <small>第 {i + 1} 篇</small>
-          <h2>{x.name} →</h2>
-          <p>{x.blocks[0].text.join("").slice(0, 45)}…</p>
+          <h2>{keep(x.name)} →</h2>
+          <p>{keep(x.blocks[0].text.join("").slice(0, 45))}…</p>
         </a>
       ))}
     </div>
@@ -286,14 +298,22 @@ const stages = [
     <>
       <>
         <h2>八卦取象</h2>
-        <div class="grid">
+        <div class="row tabs">
+          <button type="button" data-pos="lower" aria-pressed="true">
+            设为下卦
+          </button>
+          <button type="button" data-pos="upper" aria-pressed="false">
+            设为上卦
+          </button>
+        </div>
+        <div class="grid trigrams">
           {[...trigrams].map((c, i) => (
-            <button class="panel" data-tr={bits[i]}>
-              {String.fromCodePoint(0x2630 + i)} {c} · {elements[i]}
+            <button type="button" class="btn" data-tr={bits[i]}>
+              {String.fromCodePoint(0x2630 + i)} {keep(c)} · {keep(elements[i])}
             </button>
           ))}
         </div>
-        <p>点击一个经卦，把它放在下方。再点击爻线观察变化。</p>
+        <p>选择放入下卦或上卦，点击经卦后可再点击上方爻线观察变化。</p>
       </>
     </>
   )

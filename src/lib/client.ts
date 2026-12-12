@@ -28,17 +28,30 @@ click("theme", () => {
   localStorage.theme = doc.dataset.theme =
     doc.dataset.theme === "dark" ? "light" : "dark";
 });
+const onReady = (fn: () => void) =>
+  document.readyState === "complete"
+    ? fn()
+    : addEventListener("load", fn, { once: true });
 $("language").addEventListener("click", () => {
-  $<HTMLAnchorElement>("language").href += location.search + location.hash;
-  sessionStorage.position = scrollY;
+  const el = $<HTMLAnchorElement>("language");
+  const u = new URL(el.href);
+  u.search = location.search;
+  u.hash = location.hash;
+  el.href = u.href;
+  sessionStorage.position = String(scrollY);
 });
 if (sessionStorage.position) {
   const pos = +sessionStorage.position;
   delete sessionStorage.position;
-  addEventListener("load", () => scrollTo(0, pos));
+  onReady(() => scrollTo(0, pos));
 }
 document.addEventListener("click", (e) => {
   all(".drop").forEach((d) => {
+    if (!d.contains(e.target as Node)) d.removeAttribute("open");
+  });
+});
+document.addEventListener("focusin", (e) => {
+  all(".drop[open]").forEach((d) => {
     if (!d.contains(e.target as Node)) d.removeAttribute("open");
   });
 });
@@ -46,12 +59,16 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") {
     all(".drop").forEach((d) => d.removeAttribute("open"));
     document.querySelector("nav")!.classList.remove("open");
+    $("menu")?.setAttribute("aria-expanded", "false");
   }
 });
 all("#daily a").forEach((a, i) => (a.hidden = i !== day % 64));
 if ($("start") && localStorage.last?.match(/^gua\/[0-9]{2}-[a-z]+\/$/)) {
-  $<HTMLAnchorElement>("start").href = base + localStorage.last;
-  $("start").textContent = t("继续学习", "繼續學習");
+  const start = $<HTMLAnchorElement>("start");
+  start.href = base + localStorage.last;
+  if (start.firstChild?.nodeType === Node.TEXT_NODE)
+    start.firstChild.textContent = t("继续学习 ", "繼續學習 ");
+  else start.prepend(t("继续学习 ", "繼續學習 "));
 }
 const size = (v: number) => {
   localStorage.size = String(Math.min(34, Math.max(16, v)));
@@ -71,8 +88,8 @@ if (reader) {
     mode = $<HTMLSelectElement>("mode");
   localStorage.last = route;
   set("read:" + id, day);
-  mode.value = localStorage.mode || "0";
-  if (!mode.value) mode.value = "0";
+  mode.value = localStorage.mode || mode.options[0].value;
+  if (!mode.value) mode.value = mode.options[0].value;
   reader.dataset.mode = mode.value;
   choose("mode", (v) => {
     localStorage.mode = reader.dataset.mode = v;
@@ -90,10 +107,11 @@ if (reader) {
     (el) =>
       (el.onclick = () => {
         const ok = el.dataset.answer === "true";
-        document.querySelector("output")!.textContent = ok
+        document.querySelector(".quiz output")!.textContent = ok
           ? t("答对了！", "答對了！")
           : t("再读一次爻辞，试试看。", "再讀一次爻辭，試試看。");
-        if (!ok) set("wrong:" + id, day);
+        if (ok) del("wrong:" + id);
+        else set("wrong:" + id, day);
       }),
   );
   const note = $<HTMLTextAreaElement>("note");
@@ -104,6 +122,7 @@ if (reader) {
   });
   function label(v: boolean) {
     $("save").textContent = v ? "✓ " + t("已收藏", "已收藏") : "收藏";
+    $("save").setAttribute("aria-pressed", String(!!v));
   }
   get("fav:" + id).then(label);
   click("save", async () => {
@@ -133,7 +152,7 @@ if (reader) {
       .some((n) => (n as PerformanceNavigationTiming).type === "back_forward")
   ) {
     const pos = +localStorage["position:" + id];
-    if (pos) addEventListener("load", () => scrollTo(0, pos));
+    if (pos) onReady(() => scrollTo(0, pos));
   }
   click("speech", () =>
     speak(
@@ -152,7 +171,7 @@ function speak(text: string) {
     return;
   }
   const voices = speechSynthesis.getVoices();
-  if (voices.length && !voices.some((v) => v.lang.startsWith("zh")))
+  if (voices.length && !voices.some((v) => /^(zh|cmn|yue)/i.test(v.lang)))
     return alert(t("设备没有中文语音", "裝置沒有中文語音"));
   text
     .split(/[。\n]/)

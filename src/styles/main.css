@@ -673,6 +673,25 @@ output {
     var(--jade) 57%
   );
 }
+.trigrams .btn {
+  padding: 12px 8px;
+  font-size: 17px;
+  gap: 6px;
+}
+.manualLines {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 8px;
+  margin: 12px 0;
+}
+.manualLines label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.searchHead {
+  margin: 26px 0 12px;
+}
 footer {
   margin-top: 72px;
   border-top: 1px solid var(--line);

@@ -7,11 +7,38 @@ export const bits = ["111", "110", "101", "100", "011", "010", "001", "000"];
 export const number = (n: number) => String(n).padStart(2, "0");
 const toTW = OpenCC.Converter({ from: "cn", to: "tw" }),
   toCN = OpenCC.Converter({ from: "tw", to: "cn" });
-export function convert(s: string, hant: boolean) {
-  return hant
-    ? toTW(s).replaceAll("系辭", "繫辭")
-    : toCN(s.replaceAll("乾", "\ue000")).replaceAll("\ue000", "乾");
+const hantFixes: [string, string][] = [
+  ["系辭", "繫辭"],
+  ["佔問", "占問"],
+  ["佔筮", "占筮"],
+  ["佔卜", "占卜"],
+  ["變佔", "變占"],
+  ["佔卦", "占卦"],
+  ["佔法", "占法"],
+  ["火就幹處", "火就乾處"],
+  ["幹紙", "乾紙"],
+  ["隻知", "只知"],
+];
+export function toHans(s: string) {
+  return toCN(
+    s
+      .replaceAll("乾胏", "\ue001")
+      .replaceAll("乾肉", "\ue002")
+      .replaceAll("乾", "\ue000"),
+  )
+    .replaceAll("\ue000", "乾")
+    .replaceAll("\ue001", "干胏")
+    .replaceAll("\ue002", "干肉");
 }
+export function toHant(s: string) {
+  let out = toTW(s);
+  for (const [a, b] of hantFixes) out = out.replaceAll(a, b);
+  return out;
+}
+export function convert(s: string, hant: boolean) {
+  return hant ? toHant(s) : toHans(s);
+}
+export const keep = (s: string) => (s ? "\ue010" + s + "\ue011" : "");
 export const book = raw.map((g) => {
   const [l, u] = [...g.tr].map((c) => trigrams.indexOf(c));
   const full =
@@ -34,7 +61,7 @@ export function relations(b: string) {
   ].map(byBits);
 }
 export const chapters = [
-  ...["彖传上", "彖传下", "象传上", "象传下", "文言传"].map((title, i) => ({
+  ...["彖傳上", "彖傳下", "象傳上", "象傳下", "文言傳"].map((title, i) => ({
     name: title,
     slug: ["tuan-1", "tuan-2", "xiang-1", "xiang-2", "wenyan"][i],
     blocks: book
@@ -43,7 +70,8 @@ export const chapters = [
         g,
         text: i < 2 ? [g.tuan] : i < 4 ? [g.image, ...g.xiang] : g.wenyan,
       })),
-    source: "",
+    source: "https://zh.wikisource.org/zh-hant/周易",
+    variants: [] as string[],
   })),
   ...wings.map((w) => ({ ...w, blocks: [{ g: null, text: w.paragraphs }] })),
 ];

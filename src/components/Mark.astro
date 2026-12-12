@@ -6,11 +6,13 @@ const { b } = Astro.props as { b: string };
   class="mark"
   viewBox="0 0 64 58"
   role="img"
-  aria-label={b
-    .split("")
-    .reverse()
-    .map((c) => (c === "1" ? "阳" : "阴"))
-    .join("、")}
+  aria-label={
+    "自下而上：" +
+    b
+      .split("")
+      .map((c) => (c === "1" ? "阳" : "阴"))
+      .join("、")
+  }
   >{
     [...b]
       .reverse()

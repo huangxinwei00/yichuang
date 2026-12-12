@@ -13,10 +13,10 @@ export async function offline(root: string, title: string) {
   heading.textContent = title;
   panel.append(heading);
   document.getElementById("interactive")!.append(panel);
-  const labels =
-    document.documentElement.lang === "zh-Hant"
-      ? ["應用核心", "卦辭與譯注", "十翼原文", "教程與工具", "高清插畫"]
-      : ["应用核心", "卦辞与译注", "十翼原文", "教程与工具", "高清插画"];
+  const hant = document.documentElement.lang === "zh-Hant";
+  const labels = hant
+    ? ["應用核心", "卦辭與譯注", "十翼原文", "教程與工具", "高清插畫"]
+    : ["应用核心", "卦辞与译注", "十翼原文", "教程与工具", "高清插画"];
   const report = document.createElement("output");
   async function stats() {
     const { usage, quota } = await navigator.storage.estimate();
@@ -58,7 +58,9 @@ export async function offline(root: string, title: string) {
         await stats();
       } catch {
         await caches.delete(key);
-        report.textContent = "下载失败，请检查网络与存储空间。";
+        report.textContent = hant
+          ? "下載失敗，請檢查網路與儲存空間。"
+          : "下载失败，请检查网络与存储空间。";
       } finally {
         button.disabled = false;
         await update();
@@ -83,6 +85,8 @@ export async function shareCard() {
     document.documentElement.dataset.root + "images/hero.webp";
   await art.decode();
   c.drawImage(art, 0, 0, 900, 450);
+  await document.fonts?.load("60px Kai").catch(() => {});
+  const hant = document.documentElement.lang === "zh-Hant";
   c.fillStyle = "#a6382c";
   c.font = "60px Kai";
   c.fillText(document.querySelector("h1")!.innerText, 72, 575);
@@ -92,7 +96,7 @@ export async function shareCard() {
   for (let i = 0; i < s.length; i += 18)
     c.fillText(s.slice(i, i + 18), 72, 690 + Math.floor(i / 18) * 69);
   c.font = "42px Kai";
-  c.fillText("观象 · 周易研习馆", 72, 1080);
+  c.fillText(hant ? "觀象 · 周易研習館" : "观象 · 周易研习馆", 72, 1080);
   const qr = await QR.toCanvas(location.origin + location.pathname, {
     width: 182,
   });

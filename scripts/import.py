@@ -20,7 +20,13 @@ for i,name in enumerate(names+'繫辭上 繫辭下 說卦 序卦 雜卦'.split()
         a.update(id=i+1,slug=f'{i+1:02}-{slugs[i]}',tr=''.join(tr.groups()),judgment=plain(u[0].ul),lines=rows(u[0]),tuan=plain(u[1].ul),image=plain(u[2].ul),xiang=rows(u[2]),wenyan=[plain(t) for t in u[3].select('li li') if not t.find('li')] if i<2 else [])
         assert len(a['lines'])==len(a['xiang'])==6+(i<2),[len(a['lines']),len(a['xiang'])]
     else:
-        a.update(slug=['xici-shang','xici-xia','shuogua','xugua','zagua'][i-64],paragraphs=[plain(t) for t in d.find_all(['p','li','dd','h2','h3']) if plain(t).strip(chr(39)) and not t.find(['li','p','dd'])])
+        paras=[plain(t).replace('周易/夬','夬') for t in d.find_all(['p','li','dd','h2','h3']) if plain(t).strip(chr(39)) and not t.find(['li','p','dd'])]
+        if '校詁版' in paras:
+            notes.append('維基文庫同頁另附「校詁版」，標點斷句及「蒙雜/蒙稚」「隨無故/隨無事」「親寡旅/旅寡親」「小人道消/小人道憂」等處有異文。')
+            paras=paras[:paras.index('校詁版')]
+        if name=='繫辭下':
+            notes.append('維基文庫原文作「蓋取諸周易/夬」，係內鏈格式殘留，校作「夬」。')
+        a.update(slug=['xici-shang','xici-xia','shuogua','xugua','zagua'][i-64],paragraphs=paras)
         print(name,len(a['paragraphs']),a['paragraphs'][0][:30],a['paragraphs'][-1][-30:])
     items.append(a)
  except Exception as e: print(name,str(e)[:65])

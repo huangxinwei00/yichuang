@@ -11,7 +11,10 @@ const packs = Array.from({ length: 5 }, () => ({ bytes: 0, files: [] }));
 for (const file of readdirSync("dist", { recursive: true }).sort()) {
   const path = file.replaceAll("\\", "/"),
     name = "dist/" + file;
-  if (!statSync(name).isFile() || ["packs.json", "sw.js"].includes(path))
+  if (
+    !statSync(name).isFile() ||
+    ["packs.json", "sw.js", "sitemap.xml", "robots.txt"].includes(path)
+  )
     continue;
   hash.update(path).update(readFileSync(name));
   const rel = path.replace(/index\.html$/, "");

@@ -1,5 +1,5 @@
 ---
-import { book, routes, sections, chapters } from "../lib/book";
+import { book, routes, sections, chapters, keep } from "../lib/book";
 import Wordmark from "../components/Wordmark.astro";
 import Icon from "../components/Icon.astro";
 import Art from "../components/Art.astro";
@@ -21,12 +21,16 @@ const root = import.meta.env.BASE_URL.replace(/\/?$/, "/"),
 const section = route.split("/")[0],
   g = book.find((x) => x.url === route),
   chapter = chapters.find((c) => "yizhuan/" + c.slug + "/" === route);
-const title = g?.full || chapter?.name || sections[section];
-const nav = [
-  ["学易", "learn", "practice", "recite"],
-  ["读易", "gua", "yizhuan", "stories", "scholars"],
-  ["用易", "divine", "gua"],
-  ["探索", "atlas", "wiki", "daily"],
+const title = g ? keep(g.full) : chapter ? keep(chapter.name) : sections[section];
+const nav: [string, string[], string[]][] = [
+  ["学易", ["learn", "practice", "recite"], ["learn", "practice", "recite"]],
+  [
+    "读易",
+    ["gua", "yizhuan", "stories", "scholars"],
+    ["gua", "yizhuan", "stories", "scholars"],
+  ],
+  ["用易", ["divine", "gua"], ["divine"]],
+  ["探索", ["atlas", "wiki", "daily"], ["atlas", "wiki", "daily"]],
 ];
 const entries = [
   ["learn", "入门教程", "从阴阳爻开始", "book"],
@@ -54,8 +58,9 @@ const canonical = Astro.site ? new URL(base + route, Astro.site) : undefined;
       name="description"
       content={title +
         " · " +
-        (g?.image ||
-          "从阴阳八卦到六十四卦与十翼，读经典、听故事、亲手体验爻的变化。")}
+        (g
+          ? keep(g.image)
+          : "从阴阳八卦到六十四卦与十翼，读经典、听故事、亲手体验爻的变化。")}
     />
     <link rel="icon" href={root + "seal.svg"} /><link
       rel="manifest"
@@ -108,9 +113,9 @@ const canonical = Astro.site ? new URL(base + route, Astro.site) : undefined;
         <nav>
           <a class={!route ? "active" : ""} href={base}>首页</a>
           {
-            nav.map(([label, ...links]) => (
+            nav.map(([label, links, activeIn]) => (
               <details
-                class:list={["drop", { active: links.includes(section) }]}
+                class:list={["drop", { active: activeIn.includes(section) }]}
               >
                 <>
                   <summary>
@@ -210,13 +215,13 @@ const canonical = Astro.site ? new URL(base + route, Astro.site) : undefined;
                     <Art name={i < 8 ? x.num : "hero"} alt="" />
                     <div>
                       <small>
-                        第 {x.num} 卦　·　{x.tr[1]}上{x.tr[0]}下
+                        第 {x.num} 卦　·　{keep(x.tr[1])}上{keep(x.tr[0])}下
                       </small>
                       <h2>
                         <Mark b={x.binary} />
-                        {x.full}
+                        {keep(x.full)}
                       </h2>
-                      <p>{x.image}</p>
+                      <p>{keep(x.image)}</p>
                       <b>阅读卦辞　→</b>
                     </div>
                   </a>
@@ -236,9 +241,9 @@ const canonical = Astro.site ? new URL(base + route, Astro.site) : undefined;
               <div class="pair">
                 {book.slice(0, 2).map((x) => (
                   <a class="panel" href={base + x.url}>
-                    <Art name={x.num} alt={x.full} />
-                    <h2>{x.full}</h2>
-                    <p>{x.image}</p>
+                    <Art name={x.num} alt={keep(x.full)} />
+                    <h2>{keep(x.full)}</h2>
+                    <p>{keep(x.image)}</p>
                   </a>
                 ))}
               </div>
@@ -254,7 +259,7 @@ const canonical = Astro.site ? new URL(base + route, Astro.site) : undefined;
                 {book.slice(0, 8).map((x) => (
                   <a href={base + x.url}>
                     <Mark b={x.binary} />
-                    {x.full}
+                    {keep(x.full)}
                   </a>
                 ))}
               </div>
@@ -280,18 +285,31 @@ const canonical = Astro.site ? new URL(base + route, Astro.site) : undefined;
                   <section>
                     {x && (
                       <h2>
-                        <a href={base + x.url}>{x.full} ↗</a>
+                        <a href={base + x.url}>{keep(x.full)} ↗</a>
                       </h2>
                     )}
                     {text.map((p, i) => (
                       <p class="classic" id={(x?.num || "c") + "-" + i}>
-                        {p}
+                        {keep(p)}
                       </p>
                     ))}
                   </section>
                 ))}
-                {chapter.source && (
-                  <a href={chapter.source}>底本 · 维基文库 ↗</a>
+                {(chapter.source || chapter.variants?.length > 0) && (
+                  <details>
+                    <summary>经文来源与异文</summary>
+                    {chapter.source && (
+                      <p>
+                        <a href={chapter.source}>
+                          底本 · 维基文库《周易》 ↗
+                        </a>
+                        　繁体底本，简体自动转换。
+                      </p>
+                    )}
+                    {chapter.variants?.map((v) => (
+                      <p>{keep(v)}</p>
+                    ))}
+                  </details>
                 )}
               </article>
             ) : (
@@ -311,18 +329,21 @@ const canonical = Astro.site ? new URL(base + route, Astro.site) : undefined;
         ><a href={base + "progress/"}>建设进度</a>
       </div>
     </footer>
-    <div class="mobile">
+    <div class="mobile" role="navigation" aria-label="底部导航">
       {
-        [
-          ["", "首页", "home"],
-          ["learn/", "学易", "book"],
-          ["gua/", "读易", "grid"],
-          ["divine/", "起卦", "compass"],
-          ["me/", "我的", "user"],
-        ].map(([p, t, i]) => (
+        (
+          [
+            ["", "首页", "home", [""]],
+            ["learn/", "学易", "book", ["learn", "practice", "recite"]],
+            ["gua/", "读易", "grid", ["gua", "yizhuan", "stories", "scholars"]],
+            ["divine/", "起卦", "compass", ["divine"]],
+            ["me/", "我的", "user", ["me"]],
+          ] as [string, string, string, string[]][]
+        ).map(([p, t, i, match]) => (
           <a
             href={base + p}
-            class={section === p.split("/")[0] ? "active" : ""}
+            class={match.includes(section) ? "active" : ""}
+            aria-current={match.includes(section) ? "page" : undefined}
           >
             <Icon id={i} />
             {t}

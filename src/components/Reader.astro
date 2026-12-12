@@ -1,5 +1,5 @@
 ---
-import { book, relations } from "../lib/book";
+import { book, relations, keep } from "../lib/book";
 import readings from "../../data/readings.json";
 import comments from "../../data/commentary.json";
 import Art from "./Art.astro";
@@ -37,7 +37,9 @@ const idx = g.id - 1;
 <article data-id={g.id} id="reader">
   <div class="headline">
     <Mark b={g.binary} /><div>
-      <small>第 {g.num} 卦　·　{g.tr[1]}上 {g.tr[0]}下</small><h1>{g.full}</h1>
+      <small>第 {g.num} 卦　·　{keep(g.tr[1])}上 {keep(g.tr[0])}下</small><h1>
+        {keep(g.full)}
+      </h1>
     </div>
   </div>
   {
@@ -57,9 +59,9 @@ const idx = g.id - 1;
         >{
           (data
             ? ["精读", "左右对照", "纯原文", "古籍竖排", "白话"]
-            : ["精读", "纯原文", "古籍竖排"]
+            : ["纯原文", "古籍竖排"]
           ).map((s, i) => (
-            <option value={(data ? [0, 1, 2, 3, 4] : [0, 2, 3])[i]}>{s}</option>
+            <option value={(data ? [0, 1, 2, 3, 4] : [2, 3])[i]}>{s}</option>
           ))
         }</select
       ></label
@@ -89,7 +91,7 @@ const idx = g.id - 1;
           <>
             <small>{label}</small>
             <div>
-              <p class="classic">{original}</p>
+              <p class="classic">{keep(original)}</p>
               {meaning && <p class="meaning">{meaning}</p>}
             </div>
           </>
@@ -102,7 +104,7 @@ const idx = g.id - 1;
           <h2>文言传</h2>
           {g.wenyan.map((s, i) => (
             <div id={"wenyan-" + i}>
-              <p class="classic">{s}</p>
+              <p class="classic">{keep(s)}</p>
               <p class="meaning">{comments.wenyan[g.id - 1][i]}</p>
             </div>
           ))}
@@ -149,7 +151,7 @@ const idx = g.id - 1;
       {
         relations(g.binary).map((x, i) => (
           <a class="btn" href={base + x.url}>
-            {["互卦", "错卦", "综卦"][i]} · {x.full}
+            {["互卦", "错卦", "综卦"][i]} · {keep(x.full)}
           </a>
         ))
       }<a class="btn" href={base + "atlas/?b=" + g.binary}>动手变卦</a>
@@ -178,9 +180,9 @@ const idx = g.id - 1;
   }
   <details>
     <summary>经文来源与异文</summary><p>
-      <a href={g.source}>维基文库《周易》· {g.name} ↗</a
+      <a href={g.source}>维基文库《周易》· {keep(g.name)} ↗</a
       >　繁体底本，简体自动转换。译注为本站研读稿，待复核。
-    </p>{g.variants.map((s) => <p>{s}</p>)}
+    </p>{g.variants.map((s) => <p>{keep(s)}</p>)}
   </details>
   <label
     >读书笔记<textarea id="note" rows="3" placeholder="记下此刻的理解"
@@ -191,7 +193,7 @@ const idx = g.id - 1;
     {
       [book[(idx + 63) % 64], book[(idx + 1) % 64]].map((x, i) => (
         <a href={base + x.url}>
-          {i ? "下一卦" : "上一卦"} · {x.full}
+          {i ? "下一卦" : "上一卦"} · {keep(x.full)}
         </a>
       ))
     }

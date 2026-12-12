@@ -10,9 +10,12 @@ it("64 unique diagrams and reversible transformations", () => {
     expect(relations(reverse.binary)[2]).toBe(g);
   }
   expect(byBits("110111").name).toBe("履");
-  expect(convert("乾為天，終日乾乾，繫辭", false)).toBe(
-    "乾为天，终日乾乾，系辞",
+  expect(convert("乾為天，終日乾乾，繫辭，噬乾肉", false)).toBe(
+    "乾为天，终日乾乾，系辞，噬干肉",
   );
+  expect(
+    convert("系辞，占问，火就干处，一张干纸，亢是只知进取", true),
+  ).toBe("繫辭，占問，火就乾處，一張乾紙，亢是只知進取");
 });
 it("all moving counts", () => {
   for (let n = 0; n <= 6; n++) {

@@ -8,6 +8,15 @@ assert.equal(new Set(gua.map((x) => x.tr)).size, 64);
 assert.equal(wings.length, 5);
 assert(readings.length >= 8);
 const comments = JSON.parse(fs.readFileSync("data/commentary.json", "utf8"));
+for (const w of wings) {
+  assert(w.paragraphs.length > 0 && w.source, w.name);
+  assert(!w.paragraphs.join("").includes("周易/"), w.name + " 维基内链残留");
+  assert(!w.paragraphs.includes("校詁版"), w.name + " 重复版本");
+}
+for (const [i, r] of readings.entries()) {
+  for (const [c, col] of r.entries())
+    assert(!col.includes("\\n"), `readings[${i}][${c}] 含双重转义换行`);
+}
 for (const [i, g] of gua.entries()) {
   assert.equal(g.id, i + 1);
   assert.equal(g.lines.length, i < 2 ? 7 : 6);

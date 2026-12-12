@@ -27,8 +27,17 @@ type Context = Pick<
   speak: (text: string) => void;
   t: (a: string, b: string) => string;
 };
+const lineNames = ["初爻", "二爻", "三爻", "四爻", "五爻", "上爻"];
+function shuffle<T>(arr: T[]): T[] {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
 export async function start(ctx: Context) {
-  const { $, base, day, get, set, del, click, choose, all, speak, hant } = ctx;
+  const { $, base, day, get, set, del, click, choose, all, speak, t } = ctx;
   const app = $("interactive"),
     tool = app.dataset.tool;
   const book: Book[] = await fetch(base + "book.json").then((r) => r.json());
@@ -36,24 +45,40 @@ export async function start(ctx: Context) {
   const link = (g: Book) =>
     '<a class="link" href="' + base + g.url + '">' + g.name + " ↗</a>";
   const btn = (id: string, title: string) =>
-    '<button class="btn" id="' + id + '">' + title + "</button>";
-  const opt = (a: string[]) =>
-    a.map((x, i) => '<option value="' + i + '">' + x + "</option>").join("");
+    '<button type="button" class="btn" id="' + id + '">' + title + "</button>";
+  const opt = (a: string[], selected = 0) =>
+    a
+      .map(
+        (x, i) =>
+          '<option value="' +
+          i +
+          '"' +
+          (i === selected ? " selected" : "") +
+          ">" +
+          x +
+          "</option>",
+      )
+      .join("");
   const value = (id: string) => $<HTMLInputElement>(id).value;
-  const translate = hant
-    ? (await import("opencc-js")).Converter({ from: "cn", to: "tw" })
-    : (s: string) => s;
   function html(id: string, s: string) {
-    $(id).innerHTML = translate(s);
+    $(id).innerHTML = s;
   }
   const render = (s: string) => html("interactive", s);
   if (tool === "atlas") {
     let b = new URLSearchParams(location.search).get("b") || "";
     if (!/^[01]{6}$/.test(b)) b = "111111";
+    let pos: "lower" | "upper" = "lower";
     render(
-      '<p>从下往上点击爻线，实线为阳，断线为阴。</p><div class="panel" style="text-align:center"><div class="hex">' +
-        [...b]
-          .map((_, i) => '<button aria-label="第' + (i + 1) + '爻"></button>')
+      "<p>" +
+        t(
+          "从下往上点击爻线，实线为阳，断线为阴。",
+          "從下往上點擊爻線，實線為陽，斷線為陰。",
+        ) +
+        '</p><div class="panel" style="text-align:center"><div class="hex">' +
+        lineNames
+          .map(
+            (name) => '<button type="button" aria-label="' + name + '"></button>',
+          )
           .join("") +
         '</div><h2 id="result"></h2><p id="rel"></p></div>',
     );
@@ -66,7 +91,7 @@ export async function start(ctx: Context) {
       html("result", link(x) + " · " + x.tr[1] + "上" + x.tr[0] + "下");
       html(
         "rel",
-        ["互卦", "错卦", "综卦"]
+        [t("互卦", "互卦"), t("错卦", "錯卦"), t("综卦", "綜卦")]
           .map(
             (k, i) =>
               k +
@@ -75,7 +100,7 @@ export async function start(ctx: Context) {
                 find(
                   [
                     b.slice(1, 4) + b.slice(2, 5),
-                    b.replace(/[01]/g, (x) => (x === "0" ? "1" : "0")),
+                    b.replace(/[01]/g, (c) => (c === "0" ? "1" : "0")),
                     [...b].reverse().join(""),
                   ][i],
                 ),
@@ -91,10 +116,22 @@ export async function start(ctx: Context) {
           show();
         }),
     );
+    all("[data-pos]").forEach(
+      (el) =>
+        (el.onclick = () => {
+          pos = el.dataset.pos === "upper" ? "upper" : "lower";
+          all("[data-pos]").forEach((x) =>
+            x.setAttribute("aria-pressed", String(x === el)),
+          );
+        }),
+    );
     all("[data-tr]").forEach(
       (el) =>
         (el.onclick = () => {
-          b = el.dataset.tr + b.slice(3);
+          b =
+            pos === "upper"
+              ? b.slice(0, 3) + el.dataset.tr
+              : el.dataset.tr + b.slice(3);
           show();
         }),
     );
@@ -108,14 +145,24 @@ export async function start(ctx: Context) {
         link(g) +
         '</h2><p class="classic">' +
         g.j +
-        "</p><h3>今日一爻</h3><p>" +
+        "</p><h3>" +
+        t("今日一爻", "今日一爻") +
+        "</h3><p>" +
         g.lines[Math.floor(day / 64) % 6] +
-        "</p><h3>今日一读</h3><p>" +
+        "</p><h3>" +
+        t("今日一读", "今日一讀") +
+        "</h3><p>" +
         g.image +
         '</p><a class="link" href="' +
         base +
-        'practice/">今日一练 →</a><h3>今日一悟</h3><textarea aria-label="今日一悟" id="thought"></textarea>' +
-        btn("keep", "保存感悟") +
+        'practice/">' +
+        t("今日一练 →", "今日一練 →") +
+        "</a><h3>" +
+        t("今日一悟", "今日一悟") +
+        '</h3><textarea aria-label="' +
+        t("今日一悟", "今日一悟") +
+        '" id="thought"></textarea>' +
+        btn("keep", t("保存感悟", "儲存感悟")) +
         "</div>",
     );
     $<HTMLTextAreaElement>("thought").value = (await get(k)) || "";
@@ -133,9 +180,18 @@ export async function start(ctx: Context) {
           String(k).startsWith(tool === "practice" ? "wrong:" : "review:") &&
           Number(v) <= day,
       )
-      .map(([k]) => +String(k).split(":")[1] - 1);
+      .map(([k]) => +String(k).split(":")[1] - 1)
+      .filter((i) => i >= 0 && i < 64);
+    const deck: number[] = [];
+    for (const idx of due) {
+      if (!deck.includes(idx)) deck.push(idx);
+    }
+    for (let k = 0; deck.length < 64; k++) {
+      const idx = (day + k * 13) % 64;
+      if (!deck.includes(idx)) deck.push(idx);
+    }
     function ask() {
-      const g = book[due[n] ?? (day + n * 13) % 64];
+      const g = book[deck[n % deck.length]];
       if (tool === "recite") {
         const text = g.image;
         render(
@@ -143,37 +199,58 @@ export async function start(ctx: Context) {
             link(g) +
             ' · 大象</h2><p class="classic" id="prompt">' +
             text.slice(0, 2) +
-            '……</p><textarea id="copy" placeholder="默写完整大象"></textarea><div class="row">' +
-            btn("hint", "提示一字") +
-            btn("audio", "朗读") +
-            btn("submit", "校对") +
-            btn("next", "下一句") +
+            '……</p><textarea id="copy" placeholder="' +
+            t("默写完整大象", "默寫完整大象") +
+            '"></textarea><div class="row">' +
+            btn("hint", t("提示一字", "提示一字")) +
+            btn("audio", t("朗读", "朗讀")) +
+            btn("submit", t("校对", "校對")) +
+            btn("next", t("下一句", "下一句")) +
             '</div><output id="result"></output></section>',
         );
         let i = 2;
         click("hint", () => ($("prompt").textContent = text.slice(0, ++i)));
         click("audio", () => speak(text));
         click("submit", () => {
-          const norm = (s: string) => s.replace(/[\s，。；、：「」]/g, "");
-          const ok = norm(value("copy")) === norm(text);
+          const raw = value("copy").trim();
+          if (!raw) {
+            $("result").textContent = t(
+              "请先默写大象经文再校对。",
+              "請先默寫大象經文再校對。",
+            );
+            return;
+          }
+          const norm = (s: string) =>
+            s
+              .replace(/[\s，。；、：「」『』“”‘’？！,.;:?!'"]/g, "")
+              .replaceAll("無", "无")
+              .replaceAll("於", "于");
+          const ok = norm(raw) === norm(text);
           $("result").textContent = (ok ? "✓ " : "✗ ") + text;
           set("review:" + g.id, day + (ok ? 3 : 1));
         });
       } else {
-        const opts = [g, book[g.id % 64], book[(g.id + 5) % 64]].sort(
-          () => Math.random() - 0.5,
-        );
+        const others = shuffle(book.filter((x) => x.id !== g.id)).slice(0, 2);
+        const opts = shuffle([g, ...others]);
         render(
-          '<section class="panel"><small>第 ' +
+          '<section class="panel"><small>' +
+            t("第 ", "第 ") +
             (n + 1) +
-            " / 8 题 · 已答对 " +
+            t(" / 8 题 · 已答对 ", " / 8 題 · 已答對 ") +
             score +
             "</small><h2>" +
-            (n % 2 ? g.image : "上卦为" + g.tr[1] + "，下卦为" + g.tr[0]) +
-            '</h2><p>对应哪一卦？</p><div class="row">' +
+            (n % 2
+              ? g.image
+              : t("上卦为", "上卦為") +
+                g.tr[1] +
+                t("，下卦为", "，下卦為") +
+                g.tr[0]) +
+            "</h2><p>" +
+            t("对应哪一卦？", "對應哪一卦？") +
+            '</p><div class="row">' +
             opts.map((x) => btn("opt" + x.id, x.name)).join("") +
             '</div><output id="result"></output>' +
-            btn("next", "继续") +
+            btn("next", t("继续", "繼續")) +
             "</section>",
         );
         $("next").hidden = true;
@@ -194,13 +271,17 @@ export async function start(ctx: Context) {
         if (++n === 8 && tool === "practice") {
           set("test:" + day, score);
           render(
-            "<h2>答对 " +
+            "<h2>" +
+              t("答对 ", "答對 ") +
               score +
               ' / 8</h2><a class="btn" href="' +
               base +
               (score > 5 ? "yizhuan/" : "learn/") +
-              '">推荐学习 · ' +
-              (score > 5 ? "十翼精读" : "入门教程") +
+              '">' +
+              t("推荐学习 · ", "推薦學習 · ") +
+              (score > 5
+                ? t("十翼精读", "十翼精讀")
+                : t("入门教程", "入門教程")) +
               "</a>",
           );
         } else ask();
@@ -210,22 +291,50 @@ export async function start(ctx: Context) {
   }
   if (tool === "divine") {
     const cats = [
-      "随心起卦",
-      "事业",
-      "感情",
-      "财运",
-      "学业",
-      "家庭",
-      "健康",
-      "出行",
-      "其他",
+      t("随心起卦", "隨心起卦"),
+      t("事业", "事業"),
+      t("感情", "感情"),
+      t("财运", "財運"),
+      t("学业", "學業"),
+      t("家庭", "家庭"),
+      t("健康", "健康"),
+      t("出行", "出行"),
+      t("其他", "其他"),
+    ];
+    const focuses = [
+      t("眼前有什么条件在变化？", "眼前有什麼條件在變化？"),
+      t("哪些准备已经完成？", "哪些準備已經完成？"),
+      t("双方表达过各自的需要吗？", "雙方表達過各自的需要嗎？"),
+      t("哪些代价仍需核实？", "哪些代價仍需核實？"),
+      t("最小的学习目标是什么？", "最小的學習目標是什麼？"),
+      t("谁的需要容易被忽略？", "誰的需要容易被忽略？"),
+      t("有哪些情况需要向医生说明？", "有哪些情況需要向醫生說明？"),
+      t("行程有哪些备选安排？", "行程有哪些備選安排？"),
+      t("下一步可以先验证什么？", "下一步可以先驗證什麼？"),
     ];
     render(
-      '<p>仅供传统文化学习与个人反思。问题只在选择保存后写入本机。</p><div class="panel"><div class="row"><select id="category" aria-label="问题类别">' +
+      "<p>" +
+        t(
+          "仅供传统文化学习与个人反思。问题只在选择保存后写入本机。",
+          "僅供傳統文化學習與個人反思。問題只在選擇儲存後寫入本機。",
+        ) +
+        '</p><div class="panel"><div class="row"><select id="category" aria-label="' +
+        t("问题类别", "問題類別") +
+        '">' +
         opt(cats) +
-        '</select><select aria-label="起卦方法" id="method">' +
-        opt(["三枚钱法", "大衍蓍草", "时间起卦", "数字起卦", "手动排卦"]) +
-        '</select></div><textarea id="question" placeholder="所问之事（选填）"></textarea><div id="fields"></div><output id="log"></output><div id="result"></div></div>',
+        '</select><select aria-label="' +
+        t("起卦方法", "起卦方法") +
+        '" id="method">' +
+        opt([
+          t("三枚钱法", "三枚錢法"),
+          t("大衍蓍草", "大衍蓍草"),
+          t("时间起卦", "時間起卦"),
+          t("数字起卦", "數字起卦"),
+          t("手动排卦", "手動排卦"),
+        ]) +
+        '</select></div><textarea id="question" placeholder="' +
+        t("所问之事（选填）", "所問之事（選填）") +
+        '"></textarea><div id="fields"></div><output id="log"></output><div id="result"></div></div>',
     );
     function setup() {
       const m = +value("method");
@@ -236,34 +345,71 @@ export async function start(ctx: Context) {
       html(
         "fields",
         [
-          '<p>正面记 3，背面记 2。自初爻开始。</p><div class="row">' +
-            btn("once", "投三枚钱") +
-            btn("auto", "一键六爻") +
-            '<select id="real">' +
-            opt(["三背", "一正", "二正", "三正"]) +
+          "<p>" +
+            t(
+              "正面记 3，背面记 2。自初爻开始。",
+              "正面記 3，背面記 2。自初爻開始。",
+            ) +
+            '</p><div class="row">' +
+            btn("once", t("投三枚钱", "投三枚錢")) +
+            btn("auto", t("一键六爻", "一鍵六爻")) +
+            '<select id="real" aria-label="' +
+            t("手工铜钱结果", "手工銅錢結果") +
+            '">' +
+            opt([
+              t("三背", "三背"),
+              t("一正", "一正"),
+              t("二正", "二正"),
+              t("三正", "三正"),
+            ]) +
             "</select>" +
-            btn("record", "录入") +
+            btn("record", t("录入", "錄入")) +
             "</div>",
-          btn("once", "推演一爻") + " " + btn("auto", "自动推演"),
-          '<input type="datetime-local" id="time"/> ' +
-            btn("run", "按本地时间起卦"),
-          '<p>分别输入上、下卦的正整数，两数相加取动爻。</p><div class="row"><input type="number" id="a" value="1"/><input type="number" id="b" value="2"/>' +
-            btn("run", "计算") +
+          btn("once", t("推演一爻", "推演一爻")) +
+            " " +
+            btn("auto", t("自动推演", "自動推演")),
+          '<input type="datetime-local" id="time" aria-label="' +
+            t("起卦时间", "起卦時間") +
+            '"/> ' +
+            btn("run", t("按本地时间起卦", "按本地時間起卦")),
+          "<p>" +
+            t(
+              "分别输入上、下卦的正整数，两数相加取动爻。",
+              "分別輸入上、下卦的正整數，兩數相加取動爻。",
+            ) +
+            '</p><div class="row"><input type="number" id="a" value="1" min="1" aria-label="' +
+            t("上卦数字", "上卦數字") +
+            '"/><input type="number" id="b" value="2" min="1" aria-label="' +
+            t("下卦数字", "下卦數字") +
+            '"/>' +
+            btn("run", t("计算", "計算")) +
             "</div>",
-          Array.from(
-            { length: 6 },
-            (_, i) =>
-              "<label>第" +
-              (i + 1) +
-              '爻 <select id="l' +
-              i +
-              '">' +
-              opt(["6 老阴", "7 少阳", "8 少阴", "9 老阳"]) +
-              "</select></label> ",
-          ).join("") + btn("run", "排卦"),
+          '<div class="manualLines">' +
+            lineNames
+              .map(
+                (name, i) =>
+                  "<label>" +
+                  name +
+                  ' <select id="l' +
+                  i +
+                  '">' +
+                  opt(
+                    [
+                      t("6 老阴（动）", "6 老陰（動）"),
+                      t("7 少阳（静）", "7 少陽（靜）"),
+                      t("8 少阴（静）", "8 少陰（靜）"),
+                      t("9 老阳（动）", "9 老陽（動）"),
+                    ],
+                    1,
+                  ) +
+                  "</select></label>",
+              )
+              .join("") +
+            "</div>" +
+            btn("run", t("排卦", "排卦")),
         ][m] +
           " " +
-          btn("reset", "重来"),
+          btn("reset", t("重来", "重來")),
       );
       if (m === 2)
         $<HTMLInputElement>("time").value = new Date(
@@ -276,32 +422,34 @@ export async function start(ctx: Context) {
           g = find(b),
           target = find(z);
         const key = +value("category"),
-          focus = [
-            "眼前有什么条件在变化？",
-            "哪些准备已经完成？",
-            "双方表达过各自的需要吗？",
-            "哪些代价仍需核实？",
-            "最小的学习目标是什么？",
-            "谁的需要容易被忽略？",
-            "有哪些情况需要向医生说明？",
-            "行程有哪些备选安排？",
-            "下一步可以先验证什么？",
-          ][key];
+          focus = focuses[key];
         const summary =
           g.name +
           " → " +
           target.name +
           "　" +
-          (move.length ? "动爻 " + move.map((i) => i + 1).join("、") : "静卦");
+          (move.length
+            ? t("动爻 ", "動爻 ") + move.map((i) => lineNames[i]).join("、")
+            : t("静卦", "靜卦"));
+        const ruleLabel = [
+          t("静卦 · 读本卦卦辞", "靜卦 · 讀本卦卦辭"),
+          t("一爻动 · 读本卦动爻", "一爻動 · 讀本卦動爻"),
+          t("二爻动 · 读本卦两动爻（以上爻为主）", "二爻動 · 讀本卦兩動爻（以上爻為主）"),
+          t("三爻动 · 并读本卦与之卦卦辞", "三爻動 · 並讀本卦與之卦卦辭"),
+          t("四爻动 · 读之卦两静爻（以下爻为主）", "四爻動 · 讀之卦兩靜爻（以下爻為主）"),
+          t("五爻动 · 读之卦静爻", "五爻動 · 讀之卦靜爻"),
+          rule[0] === 6
+            ? t("六爻皆动 · 乾坤读用辞", "六爻皆動 · 乾坤讀用辭")
+            : t("六爻皆动 · 读之卦卦辞", "六爻皆動 · 讀之卦卦辭"),
+        ][move.length];
+        const refGua = move.length >= 4 && move.length <= 5 ? target : g;
         const text = rule
-          .map((i) =>
-            i === -1
-              ? g.j
-              : i === -2
-                ? target.j
-                : (move.length >= 4 && move.length <= 5 ? target : g).lines[i],
-          )
+          .map((i) => (i === -1 ? g.j : i === -2 ? target.j : refGua.lines[i]))
           .join("　");
+        const ruleTips = rule
+          .filter((i) => i >= 0)
+          .map((i) => refGua.tips?.[i])
+          .filter(Boolean) as string[];
         const bodies = [
           "<p>" +
             (g.tag || g.image) +
@@ -310,16 +458,29 @@ export async function start(ctx: Context) {
             " · " +
             focus +
             "</p>",
-          "<p>取辞参考 · " +
+          "<p><strong>" +
+            ruleLabel +
+            "</strong><br>" +
             text +
-            "</p><p>" +
-            move.map((i) => g.tips?.[i] || g.lines[i]).join("<br>") +
-            "</p><p>之卦 · " +
+            "</p>" +
+            (ruleTips.length
+              ? "<p>" +
+                t("白话提示 · ", "白話提示 · ") +
+                ruleTips.join("<br>") +
+                "</p>"
+              : "") +
+            "<p>" +
+            t("之卦大象 · ", "之卦大象 · ") +
             target.image +
             "</p>",
-          "<p>自下向上 " +
+          "<p>" +
+            t("自下向上 ", "自下向上 ") +
             v.join("、") +
-            "。六与九变，七与八不变。二动以上爻为主，四动取之卦静爻以下为主。三动并读两卦。</p>" +
+            t(
+              "。六与九变，七与八不变。二动以上爻为主，四动取之卦静爻以下为主。三动并读两卦。",
+              "。六與九變，七與八不變。二動以上爻為主，四動取之卦靜爻以下為主。三動並讀兩卦。",
+            ) +
+            "</p>" +
             log.join("<br>"),
         ];
         html(
@@ -331,13 +492,24 @@ export async function start(ctx: Context) {
             "</h2><p>" +
             summary +
             '</p><div class="tabs row">' +
-            ["简明解读", "深入分析", "学习原理"]
+            [
+              t("简明解读", "簡明解讀"),
+              t("深入分析", "深入分析"),
+              t("学习原理", "學習原理"),
+            ]
               .map((x, i) => btn("tab" + i, x))
               .join("") +
             '</div><section id="body"></section>' +
-            btn("journal", "保存到易学日记"),
+            btn("journal", t("保存到易学日记", "儲存到易學日記")),
         );
-        bodies.forEach((s, i) => click("tab" + i, () => html("body", s)));
+        bodies.forEach((s, i) =>
+          click("tab" + i, () => {
+            html("body", s);
+            [0, 1, 2].forEach((j) =>
+              $("tab" + j)?.setAttribute("aria-pressed", String(j === i)),
+            );
+          }),
+        );
         $("tab0").click();
         const privateText = value("question");
         click("journal", async () => {
@@ -359,7 +531,7 @@ export async function start(ctx: Context) {
         } else {
           const c = coins();
           v.push(manual ? 6 + +value("real") : c.reduce((a, b) => a + b, 0));
-          log.push(manual ? "手录 " + v.at(-1) : c.join("+"));
+          log.push(manual ? t("手录 ", "手錄 ") + v.at(-1) : c.join("+"));
         }
         $("log").textContent = v.join(" · ");
         if (v.length === 6) finish();
@@ -380,12 +552,15 @@ export async function start(ctx: Context) {
               a = d.getYearZhiIndex() + 1 + Math.abs(d.getMonth()) + d.getDay(),
               b = a + d.getTimeZhiIndex() + 1;
             v = numbers(a, b, b);
-            log = ["年月日 " + a + " · 加时 " + b];
+            log = [t("年月日 ", "年月日 ") + a + t(" · 加时 ", " · 加時 ") + b];
           } else if (m === 3) v = numbers(+value("a"), +value("b"));
           else v = Array.from({ length: 6 }, (_, i) => 6 + +value("l" + i));
           finish();
         } catch {
-          $("log").textContent = translate("请核对输入的日期或正整数");
+          $("log").textContent = t(
+            "请核对输入的日期或正整数",
+            "請核對輸入的日期或正整數",
+          );
         }
       });
     }
