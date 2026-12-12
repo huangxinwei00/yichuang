@@ -1,0 +1,300 @@
+---
+import { book, chapters, topics, trigrams, elements, bits } from "../lib/book";
+import readings from "../../data/readings.json";
+import Birth from "./Birth.astro";
+import Mark from "./Mark.astro";
+import Art from "./Art.astro";
+const { section: s, base } = Astro.props;
+const lessons = [
+  "《周易》有经、有传。经以卦画、卦辞、爻辞记录不同处境，传从多个角度解释它们。先从一条线读起，连续的一画是阳爻，中间断开的是阴爻。两种线叠两层有四种组合，叠三层就有八种。试着在纸上画一条阳爻，在它上面再画一条阴爻。",
+  "三条爻组成经卦。乾像天，坤像地，震像雷，巽像风，坎像水，离像火，艮像山，兑像泽。记住“震仰盂”，像开口朝上的碗，最下面一条是阳。先天、后天八卦图是不同的排列，辨卦时先看线条。",
+  "上下两个经卦叠成六画，八乘八共有六十四种。书写卦名时通常先说上卦，画卦时则从最下方开始。水雷屯是坎水在上、震雷在下。把它们交换，得到雷水解。去矩阵查一遍这两卦。",
+  "从下至上数初、二、三、四、五、上。九表示阳，六表示阴。阳居奇位、阴居偶位叫当位，二与五各居一卦之中。初与四、二与五、三与上相对，阴阳相异称有应。相邻叫比，在下为承，在上为乘。位置提示关系，仍须读具体爻辞。",
+  "先读全卦，再选一爻。把乾卦初九的潜、九二的见、九五的飞连起来看，龙的处境改变了。再读上九的亢，想想为什么同样是刚健，行动却要有分寸。写下今天最有共鸣的一个字。",
+  "彖传解释全卦，大象从上下卦取象，小象逐爻解释。文言专论乾坤。系辞上下讨论《易》的观念与方法，说卦列举卦象，序卦解释次序，杂卦并举比较。彖、象各分上下，共十篇。",
+  "一爻阴阳互换就得到另一卦。从乾卦把第三爻改成阴，下卦变为兑，上卦仍是乾，于是得天泽履。把二三四爻作下卦、三四五爻作上卦是互卦；六爻全反为错，颠倒排列为综。",
+  "读“天行健”时，看到上下两组三阳相重，是从象入手；追问自强如何落实到每天的行为，是从义理入手。历代注家常兼用多种方法。对读王弼注、孔颖达疏与朱熹《周易本义》，分清经文、传文和注家各自在回答什么。",
+];
+const dict = [
+  ["爻 · yáo", "构成卦画的一条线，自下向上计数。"],
+  ["彖 · tuàn", "彖传总论一卦的卦义。"],
+  ["象 · xiàng", "大象观全卦，小象释各爻。"],
+  ["屯 · zhūn", "草木萌生艰难，指初创的阻力。"],
+  ["牝 · pìn", "雌性。坤卦借母马说柔顺而有恒。"],
+  ["亢 · kàng", "过高，乾卦上九用来提示进而不退。"],
+  ["咎 · jiù", "过失、责难。无咎是未招致过失。"],
+  ["利涉大川", "有利于渡过大河，常用来讨论承担艰难任务的时机。"],
+];
+const scholars = [
+  "王弼 · 周易注",
+  "孔颖达 · 周易正义",
+  "程颐 · 伊川易传",
+  "朱熹 · 周易本义",
+  "邵雍 · 皇极经世",
+  "来知德 · 周易集注",
+  "李鼎祚 · 周易集解",
+];
+const stages = [
+  "网站框架与乾坤样板",
+  "六十四卦、十翼与前八卦研读",
+  "全量白话、古今故事及插画",
+  "五种起卦方法与进阶术数",
+  "图谱、百科与练习",
+  "个人中心、离线与发布",
+];
+---
+
+{
+  s === "learn" && (
+    <>
+      <Birth />
+      <p>按顺序学习，或从任何一章开始。</p>
+      <div class="row">
+        <>
+          <a class="btn" href={base + "practice/"}>
+            测测基础
+          </a>
+          <a class="btn" href={base + "atlas/"}>
+            动手画卦
+          </a>
+        </>
+      </div>
+      {topics.map((t, i) => (
+        <article class="panel" id={"lesson-" + i}>
+          <small>第 {i + 1} 课</small>
+          <h2>{t}</h2>
+          <p>{lessons[i]}</p>
+          <a
+            class="link"
+            href={
+              base +
+              [
+                "atlas/",
+                "atlas/",
+                "gua/",
+                "gua/02-kun/",
+                "gua/01-qian/",
+                "yizhuan/",
+                "divine/",
+                "scholars/",
+              ][i]
+            }
+          >
+            延伸阅读与体验 →
+          </a>
+        </article>
+      ))}
+    </>
+  )
+}
+{
+  (s === "gua" || s === "search") && (
+    <>
+      <>
+        <input
+          id="filter"
+          type="search"
+          placeholder="搜索卦名、拼音、原文或六爻编码"
+          aria-label="搜索"
+        />
+        <p id="count" />
+      </>
+      {s === "gua" && (
+        <div class="row tabs">
+          {["卦序", "矩阵", "卦盘", "画廊"].map((x, i) => (
+            <button data-view={i} aria-pressed={i === 0 ? "true" : "false"}>
+              {x}
+            </button>
+          ))}
+          <a href={base + "atlas/"}>画卦查询 ↗</a>
+        </div>
+      )}
+      <div class="wheelTools" hidden>
+        <label>
+          旋转 <input type="range" id="angle" min="0" max="360" />
+        </label>{" "}
+        <label>
+          缩放 <input type="range" id="zoom" min="70" max="150" value="100" />
+        </label>
+      </div>
+      <div class="scroll">
+        <div class="grid" id="catalog">
+          {book.map((x, i) => (
+            <a
+              href={base + x.url}
+              style={
+                "--n:" +
+                i +
+                ";--cell:" +
+                (trigrams.indexOf(x.tr[1]) * 8 + trigrams.indexOf(x.tr[0]))
+              }
+              data-find={[
+                x.name,
+                x.full,
+                x.pinyin,
+                x.binary,
+                "上" + x.tr[1] + "下" + x.tr[0],
+                x.judgment,
+                x.lines.join(""),
+                x.tuan,
+                x.image,
+                ...x.xiang,
+                ...x.wenyan,
+                readings[i]?.join(""),
+              ].join(" ")}
+            >
+              <small>{x.num}</small>
+              {i < 8 && <Art name={x.num} alt={readings[i][12]} />}
+              <Mark b={x.binary} />
+              <span>{x.full}</span>
+              <b>{x.name}</b>
+            </a>
+          ))}
+        </div>
+      </div>
+      <p id="hint" />
+      {s === "search" && (
+        <div id="other">
+          {[
+            ...topics.map((t, i) => [t, lessons[i], "learn/#lesson-" + i]),
+            ...dict.map(([t, d]) => [t, d, "wiki/"]),
+            ...scholars.map((t) => [t, "", "scholars/"]),
+            ...chapters.map((c) => [
+              c.name,
+              c.blocks.flatMap((b) => b.text).join(""),
+              "yizhuan/" + c.slug + "/",
+            ]),
+          ].map(([title, detail, url]) => (
+            <a class="panel" data-find={title + detail} href={base + url}>
+              {title} ↗
+            </a>
+          ))}
+        </div>
+      )}
+    </>
+  )
+}
+{
+  s === "stories" && (
+    <div class="pair">
+      {readings.flatMap((row, i) =>
+        [6, 7].map((j) => (
+          <a class="panel" href={base + book[i].url + "#stories"}>
+            <Art
+              name={book[i].num + (j === 6 ? "a" : "b")}
+              alt={row[j].split("|")[0]}
+            />
+            <small>
+              {book[i].full} · {j === 6 ? "古代寓言" : "现代案例"}
+            </small>
+            <h2>{row[j].split("|")[0]}</h2>
+          </a>
+        )),
+      )}
+    </div>
+  )
+}
+{
+  s === "yizhuan" && (
+    <div class="pair">
+      {chapters.map((x, i) => (
+        <a class="panel" href={base + "yizhuan/" + x.slug + "/"}>
+          <small>第 {i + 1} 篇</small>
+          <h2>{x.name} →</h2>
+          <p>{x.blocks[0].text.join("").slice(0, 45)}…</p>
+        </a>
+      ))}
+    </div>
+  )
+}
+{
+  s === "wiki" &&
+    dict.map(([t, d]) => (
+      <details class="panel">
+        <>
+          <summary>{t}</summary>
+          <p>{d}</p>
+          <button data-word={t} class="btn">
+            加入生词本
+          </button>
+        </>
+      </details>
+    ))
+}
+{
+  s === "scholars" &&
+    scholars.map((t, i) => (
+      <article class="panel">
+        <>
+          <h2>{t}</h2>
+          <p>
+            {
+              [
+                "从卦的整体意旨理解各爻，入门可先读乾卦初九注。",
+                "沿着经、注、疏的层次阅读，看看同一个字如何被逐层解释。",
+                "侧重人事进退，可与乾卦九三对读，思考处境中的自省。",
+                "注意经文的占筮背景，比较卦画与卦辞如何相接。",
+                "从数与次序观察变化，可先比较不同八卦排列。",
+                "尝试将一卦倒过来看，观察综卦怎样改变上下关系。",
+                "汇录前代易说，可从同一爻在不同注家笔下的差异读起。",
+              ][i]
+            }
+          </p>
+        </>
+      </article>
+    ))
+}
+{
+  s === "progress" && (
+    <>
+      {stages.map((x, i) => (
+        <section class="panel">
+          <small>第 {i + 1} 期</small>
+          <h2>{x}</h2>
+          <p>
+            {
+              [
+                "乾坤样章已开放，等待读者审阅。",
+                "经传原文、八课与前八卦研读稿开放，逐句校勘中。",
+                "已收录 16 篇原创故事、24 幅插画。其余卦可读原文。",
+                "基础演示开放，进阶术数待校验。",
+                "基础练习、图谱与词条开放，内容持续补充。",
+                "本地书房试用中，尚未完成发布验收。",
+              ][i]
+            }
+          </p>
+        </section>
+      ))}
+      <a href="https://zh.wikisource.org/zh-hant/周易">
+        经传底本 · 维基文库《周易》
+      </a>
+    </>
+  )
+}
+{
+  ["daily", "atlas", "practice", "recite", "divine", "me"].includes(s) && (
+    <>
+      <>
+        <div id="interactive" data-tool={s} />
+        <noscript>请开启 JavaScript 使用本地交互工具。</noscript>
+      </>
+    </>
+  )
+}
+{
+  s === "atlas" && (
+    <>
+      <>
+        <h2>八卦取象</h2>
+        <div class="grid">
+          {[...trigrams].map((c, i) => (
+            <button class="panel" data-tr={bits[i]}>
+              {String.fromCodePoint(0x2630 + i)} {c} · {elements[i]}
+            </button>
+          ))}
+        </div>
+        <p>点击一个经卦，把它放在下方。再点击爻线观察变化。</p>
+      </>
+    </>
+  )
+}

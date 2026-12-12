@@ -1,0 +1,199 @@
+---
+import { book, relations } from "../lib/book";
+import readings from "../../data/readings.json";
+import comments from "../../data/commentary.json";
+import Art from "./Art.astro";
+import Mark from "./Mark.astro";
+const { g, base } = Astro.props as { g: (typeof book)[number]; base: string };
+const data = readings[g.id - 1];
+const [
+  tag,
+  intro,
+  translation,
+  tuan,
+  image,
+  lineText,
+  ancient,
+  modern,
+  idea,
+  application,
+  scholar,
+  question,
+  alt,
+] = data || [];
+const rows = [
+  ["卦辞", g.judgment, translation],
+  ["彖传", g.tuan, tuan],
+  ["大象", g.image, image],
+  ...g.lines.flatMap((l, i) => [
+    ["爻辞", l, lineText?.split("|")[i]],
+    ["小象", g.xiang[i], comments.xiang[g.id - 1]?.[i]],
+  ]),
+];
+const [ask, ...options] = question?.split("|") || [];
+const idx = g.id - 1;
+---
+
+<article data-id={g.id} id="reader">
+  <div class="headline">
+    <Mark b={g.binary} /><div>
+      <small>第 {g.num} 卦　·　{g.tr[1]}上 {g.tr[0]}下</small><h1>{g.full}</h1>
+    </div>
+  </div>
+  {
+    data && (
+      <>
+        <>
+          <h2>{tag}</h2>
+          <p>{intro}</p>
+          <Art name={g.num} alt={alt} hero />
+        </>
+      </>
+    )
+  }
+  <div class="toolbar row">
+    <label
+      >阅读 <select id="mode"
+        >{
+          (data
+            ? ["精读", "左右对照", "纯原文", "古籍竖排", "白话"]
+            : ["精读", "纯原文", "古籍竖排"]
+          ).map((s, i) => (
+            <option value={(data ? [0, 1, 2, 3, 4] : [0, 2, 3])[i]}>{s}</option>
+          ))
+        }</select
+      ></label
+    >
+    <button id="smaller">字 −</button><button id="larger">字 ＋</button><button
+      id="speech">朗读</button
+    ><button id="save">收藏</button><button id="share">分享</button>
+  </div>
+  {
+    data && (
+      <div class="row tabs">
+        {["一分钟读懂", "轻松学习", "深入研读"].map((x, i) => (
+          <button aria-pressed={i === 2 ? "true" : "false"} data-depth={i}>
+            {x}
+          </button>
+        ))}
+      </div>
+    )
+  }
+  <div class="text" id="text">
+    {
+      rows.map(([label, original, meaning], i) => (
+        <section
+          id={"line-" + i}
+          class:list={["line", { deep: !meaning && !!data, brief: i > 2 }]}
+        >
+          <>
+            <small>{label}</small>
+            <div>
+              <p class="classic">{original}</p>
+              {meaning && <p class="meaning">{meaning}</p>}
+            </div>
+          </>
+        </section>
+      ))
+    }
+    {
+      g.wenyan.length > 0 && (
+        <section class="brief line">
+          <h2>文言传</h2>
+          {g.wenyan.map((s, i) => (
+            <div id={"wenyan-" + i}>
+              <p class="classic">{s}</p>
+              <p class="meaning">{comments.wenyan[g.id - 1][i]}</p>
+            </div>
+          ))}
+        </section>
+      )
+    }
+  </div>
+  {
+    data && (
+      <>
+        <div class="brief" id="stories">
+          <h2>古今故事</h2>
+          {[ancient, modern].map((s, i) => (
+            <section>
+              <Art name={g.num + (i ? "b" : "a")} alt={s.split("|")[0]} />
+              <h3>{s.split("|")[0]}</h3>
+              <small>{i ? "现代案例" : "古代寓言"} · 观象原创 · 虚构</small>
+              {s
+                .split("|")[1]
+                .split("\n")
+                .map((p) => (
+                  <p>{p}</p>
+                ))}
+            </section>
+          ))}
+        </div>
+        <>
+          <h2>人生智慧</h2>
+          <p>{idea}</p>
+          <h3>用在今天</h3>
+          <p>{application}</p>
+        </>
+        {scholar && (
+          <section class="deep">
+            <h2>名家对读</h2>
+            <p>{scholar}</p>
+          </section>
+        )}
+      </>
+    )
+  }
+  <div class="brief">
+    <h2>卦象之间</h2><div class="row">
+      {
+        relations(g.binary).map((x, i) => (
+          <a class="btn" href={base + x.url}>
+            {["互卦", "错卦", "综卦"][i]} · {x.full}
+          </a>
+        ))
+      }<a class="btn" href={base + "atlas/?b=" + g.binary}>动手变卦</a>
+    </div>
+  </div>
+  {
+    question && (
+      <section class="panel quiz">
+        <>
+          <h3>学习自测</h3>
+          <p>{ask}</p>
+          <div class="row">
+            {[
+              ...options.slice((idx + 1) % 3),
+              ...options.slice(0, (idx + 1) % 3),
+            ].map((o) => (
+              <button class="btn" data-answer={String(o === options[0])}>
+                {o}
+              </button>
+            ))}
+          </div>
+          <output />
+        </>
+      </section>
+    )
+  }
+  <details>
+    <summary>经文来源与异文</summary><p>
+      <a href={g.source}>维基文库《周易》· {g.name} ↗</a
+      >　繁体底本，简体自动转换。译注为本站研读稿，待复核。
+    </p>{g.variants.map((s) => <p>{s}</p>)}
+  </details>
+  <label
+    >读书笔记<textarea id="note" rows="3" placeholder="记下此刻的理解"
+    ></textarea></label
+  ><button class="btn" id="write">保存在本机</button><output id="saved"
+  ></output>
+  <div class="sectionTitle">
+    {
+      [book[(idx + 63) % 64], book[(idx + 1) % 64]].map((x, i) => (
+        <a href={base + x.url}>
+          {i ? "下一卦" : "上一卦"} · {x.full}
+        </a>
+      ))
+    }
+  </div>
+</article>

@@ -1,15 +1,13 @@
-# 易经故事读本
+# 观象
+观天地之象，悟变化之道。公益、静态、无需登录的易经研习站。
 
-打开 `index.html` 即可离线阅读。部署到静态托管时，复制根目录的三个 HTML 文件以及 `assets/` 和 `stories/` 两个目录，并保留它们的相对位置。
+## 本地使用
+在 Node.js 22.18 和 npm 10 环境验证。首次运行 `npm ci`，随后 `npm run dev`。正式构建用 `npm run build`，本地查看用 `npm run preview`。浏览器打开命令输出的网址。站内链接和本地工具需要 HTTP 环境，离线安装使用 HTTPS 或 localhost。
 
-## 更新读本
-
-使用 Python 3.10 或更高版本在项目根目录运行 `python build.py`。构建仅使用标准库。
-
-- `content/classic.json` 保存通行卦序、经文底本链接、上下卦与卦爻辞。经文据维基文库《周易》简体版，以正文为准，省略夹注的异文。上下卦字段依次记录下卦、上卦。卦图与手投匹配都由这一字段生成。
-- `content/stories.txt` 按卦序每行一篇，以竖线分隔标题、故事、选句序号、现代解读、讨论题。段落以 ¶ 分隔，序号 0 表示卦辞，1 至 6 表示自下而上的爻辞。
-- `assets/art/` 收录六十四幅为本读本生成的场景插画，`content/illustrations.txt` 按相同卦序提供替代文字。
+## 当前交付
+简繁原文、乾坤样章、前八卦研读稿、八节入门课和本地交互工具。详细覆盖见 [建设记录](docs/PROGRESS.md)。古籍来自维基文库，译注与故事为研读稿，尚待人工复核。解读仅作文化学习。
 
 ## 验证
+`npm run check`、`npm run validate:data`、`npm test`、`npm run build`、`npm run test:e2e`。浏览器测试默认使用本机 Chrome。
 
-在安装了 Python Playwright 和 Chrome 的环境中运行 `python tests/acceptance.py`，检查无脚本连读、目录搜索、键盘操作、不同字号与宽度，以及手投的单爻动、多爻动、全动、撤回和重录。
+[产品规划](docs/PLAN.md) · [维护手册](docs/MAINTENANCE.md) · [部署](docs/DEPLOYMENT.md) · [许可](NOTICE.md)

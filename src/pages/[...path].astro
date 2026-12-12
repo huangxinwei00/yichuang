@@ -1,0 +1,337 @@
+---
+import { book, routes, sections, chapters } from "../lib/book";
+import Wordmark from "../components/Wordmark.astro";
+import Icon from "../components/Icon.astro";
+import Art from "../components/Art.astro";
+import Mark from "../components/Mark.astro";
+import Reader from "../components/Reader.astro";
+import Tools from "../components/Tools.astro";
+import "../styles/main.css";
+export function getStaticPaths() {
+  return routes.flatMap((route) =>
+    ["", "hant/"].map((prefix) => ({
+      params: { path: (prefix + route).replace(/\/$/, "") || undefined },
+      props: { route, prefix },
+    })),
+  );
+}
+const { route, prefix } = Astro.props;
+const root = import.meta.env.BASE_URL.replace(/\/?$/, "/"),
+  base = root + prefix;
+const section = route.split("/")[0],
+  g = book.find((x) => x.url === route),
+  chapter = chapters.find((c) => "yizhuan/" + c.slug + "/" === route);
+const title = g?.full || chapter?.name || sections[section];
+const nav = [
+  ["学易", "learn", "practice", "recite"],
+  ["读易", "gua", "yizhuan", "stories", "scholars"],
+  ["用易", "divine", "gua"],
+  ["探索", "atlas", "wiki", "daily"],
+];
+const entries = [
+  ["learn", "入门教程", "从阴阳爻开始", "book"],
+  ["gua", "六十四卦", "识卦象，读卦辞", "grid"],
+  ["yizhuan", "十翼精读", "循传文，解经义", "compass"],
+  ["divine", "起卦体验", "动手体会变化", "moon"],
+];
+const canonical = Astro.site ? new URL(base + route, Astro.site) : undefined;
+---
+
+<!doctype html>
+<html
+  lang={prefix ? "zh-Hant" : "zh-Hans"}
+  data-base={base}
+  data-root={root}
+  data-route={route}
+>
+  <head>
+    <meta charset="UTF-8" /><meta
+      name="viewport"
+      content="width=device-width, initial-scale=1"
+    />
+    <title>{route ? title + " · 观象" : "观象 · 观天地之象，悟变化之道"}</title>
+    <meta
+      name="description"
+      content={title +
+        " · " +
+        (g?.image ||
+          "从阴阳八卦到六十四卦与十翼，读经典、听故事、亲手体验爻的变化。")}
+    />
+    <link rel="icon" href={root + "seal.svg"} /><link
+      rel="manifest"
+      href={root + "manifest.webmanifest"}
+    />
+    {
+      canonical && (
+        <>
+          <>
+            <link rel="canonical" href={canonical} />
+            <link
+              rel="alternate"
+              hreflang="zh-Hans"
+              href={new URL(root + route, Astro.site)}
+            />
+            <link
+              rel="alternate"
+              hreflang="zh-Hant"
+              href={new URL(root + "hant/" + route, Astro.site)}
+            />
+            <meta
+              property="og:image"
+              content={new URL(root + "images/hero.webp", Astro.site)}
+            />
+          </>
+        </>
+      )
+    }
+
+    <style
+      is:inline
+      set:html={'@font-face{font-family:Kai;src:url("' +
+        root +
+        'fonts/kai.ttf");font-display:swap}'}
+    ></style>
+    <script is:inline>
+      try {
+        document.documentElement.dataset.theme = localStorage.theme || "light";
+        document.documentElement.dataset.motion = localStorage.motion || "on";
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <a href="#main" class="skip">跳至正文</a>
+    <header>
+      <div class="wrap bar">
+        <a class="logo" href={base}
+          ><img src={root + "seal.svg"} width="37" height="37" alt="" />观象</a
+        >
+        <nav>
+          <a class={!route ? "active" : ""} href={base}>首页</a>
+          {
+            nav.map(([label, ...links]) => (
+              <details
+                class:list={["drop", { active: links.includes(section) }]}
+              >
+                <>
+                  <summary>
+                    {label}
+                    <Icon id="down" />
+                  </summary>
+                  <div>
+                    {links.map((link) => (
+                      <a href={base + link + "/"}>{sections[link]}</a>
+                    ))}
+                  </div>
+                </>
+              </details>
+            ))
+          }
+          <a href={base + "me/"} class={section === "me" ? "active" : ""}
+            >我的</a
+          >
+        </nav>
+        <div class="actions">
+          <a href={base + "search/"} aria-label="搜索"><Icon id="search" /></a
+          ><span></span><a
+            id="language"
+            href={root + (prefix ? "" : "hant/") + route}
+            >{prefix ? "简" : "繁"}</a
+          ><button id="theme" aria-label="切换明暗主题"
+            ><Icon id="moon" /><Icon id="sun" /></button
+          ><button id="menu" aria-label="导航菜单" aria-expanded="false"
+            ><Icon id="menu" /></button>
+        </div>
+      </div>
+    </header>
+    <main id="main">
+      {
+        !route ? (
+          <>
+            <section class="hero">
+              <>
+                <Art hero name="hero" alt="青山云海，红日与江上孤舟" />
+                <div class="wrap">
+                  <div class="heroText">
+                    <div class="overline">周 易 研 习 馆</div>
+                    <h1>
+                      <>
+                        <Wordmark hant={!!prefix} />
+                        <img src={root + "seal.svg"} alt="" />
+                      </>
+                    </h1>
+                    <>
+                      <h2>观天地之象，悟变化之道</h2>
+                      <p>让每个人都读懂易经</p>
+                    </>
+                    <div class="row">
+                      <>
+                        <a
+                          class="btn primary"
+                          id="start"
+                          href={base + "learn/"}
+                        >
+                          开始学易 <Icon id="arrow" />
+                        </a>
+                        <a class="btn" href={base + "gua/"}>
+                          探索六十四卦
+                        </a>
+                      </>
+                    </div>
+                  </div>
+                </div>
+              </>
+            </section>
+            <div class="wrap home">
+              <section class="entries">
+                {entries.map(([url, name, sub, icon]) => (
+                  <a href={base + url + "/"}>
+                    <span>
+                      <Icon id={icon} />
+                    </span>
+                    <div>
+                      <h3>{name}</h3>
+                      <small>{sub}</small>
+                    </div>
+                    <Icon id="arrow" />
+                  </a>
+                ))}
+              </section>
+              <div class="sectionTitle">
+                <>
+                  <h2>每日一卦</h2>
+                  <a href={base + "daily/"}>
+                    今日学习 <Icon id="arrow" />
+                  </a>
+                </>
+              </div>
+              <div class="daily" id="daily">
+                {book.map((x, i) => (
+                  <a hidden={i !== 0} href={base + x.url}>
+                    <Art name={i < 8 ? x.num : "hero"} alt="" />
+                    <div>
+                      <small>
+                        第 {x.num} 卦　·　{x.tr[1]}上{x.tr[0]}下
+                      </small>
+                      <h2>
+                        <Mark b={x.binary} />
+                        {x.full}
+                      </h2>
+                      <p>{x.image}</p>
+                      <b>阅读卦辞　→</b>
+                    </div>
+                  </a>
+                ))}
+              </div>
+              <div class="sectionTitle">
+                <>
+                  <h2>初识易经</h2>
+                  <a href={base + "practice/"}>
+                    测测基础 <Icon id="arrow" />
+                  </a>
+                  <a href={base + "learn/"}>
+                    学习路线 <Icon id="arrow" />
+                  </a>
+                </>
+              </div>
+              <div class="pair">
+                {book.slice(0, 2).map((x) => (
+                  <a class="panel" href={base + x.url}>
+                    <Art name={x.num} alt={x.full} />
+                    <h2>{x.full}</h2>
+                    <p>{x.image}</p>
+                  </a>
+                ))}
+              </div>
+              <div class="sectionTitle">
+                <>
+                  <h2>六十四卦</h2>
+                  <a href={base + "gua/"}>
+                    查看全部 <Icon id="arrow" />
+                  </a>
+                </>
+              </div>
+              <div class="grid">
+                {book.slice(0, 8).map((x) => (
+                  <a href={base + x.url}>
+                    <Mark b={x.binary} />
+                    {x.full}
+                  </a>
+                ))}
+              </div>
+            </div>
+          </>
+        ) : (
+          <div class:list={["wrap", "inner", { reading: g || chapter }]}>
+            <div class="crumb">
+              <a href={base}>首页</a>　/　
+              {(g || chapter) && (
+                <>
+                  <a href={base + section + "/"}>{sections[section]}</a>　/　
+                </>
+              )}
+              {title}
+            </div>
+            {g ? (
+              <Reader g={g} base={base} />
+            ) : chapter ? (
+              <article>
+                <h1>{title}</h1>
+                {chapter.blocks.map(({ g: x, text }) => (
+                  <section>
+                    {x && (
+                      <h2>
+                        <a href={base + x.url}>{x.full} ↗</a>
+                      </h2>
+                    )}
+                    {text.map((p, i) => (
+                      <p class="classic" id={(x?.num || "c") + "-" + i}>
+                        {p}
+                      </p>
+                    ))}
+                  </section>
+                ))}
+                {chapter.source && (
+                  <a href={chapter.source}>底本 · 维基文库 ↗</a>
+                )}
+              </article>
+            ) : (
+              <>
+                <h1>{title}</h1>
+                <Tools section={section} base={base} />
+              </>
+            )}
+          </div>
+        )
+      }
+    </main>
+    <footer>
+      <div class="wrap row">
+        <a href={base} class="logo">观象</a><small
+          >让每个人都读懂易经　·　CC BY-SA 4.0</small
+        ><a href={base + "progress/"}>建设进度</a>
+      </div>
+    </footer>
+    <div class="mobile">
+      {
+        [
+          ["", "首页", "home"],
+          ["learn/", "学易", "book"],
+          ["gua/", "读易", "grid"],
+          ["divine/", "起卦", "compass"],
+          ["me/", "我的", "user"],
+        ].map(([p, t, i]) => (
+          <a
+            href={base + p}
+            class={section === p.split("/")[0] ? "active" : ""}
+          >
+            <Icon id={i} />
+            {t}
+          </a>
+        ))
+      }
+    </div>
+    <script>
+      import "../lib/client";
+    </script>
+  </body>
+</html>

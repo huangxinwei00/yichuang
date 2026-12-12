@@ -1,0 +1,115 @@
+<section class="panel birth">
+  <h2>一画生八卦</h2>
+  <p>
+    每一步都在原来的爻上加一条阳爻或阴爻。看看两条线如何变成四种，再变成八种。
+  </p>
+  <div id="growth" aria-live="polite">
+    {
+      ["太极", "两仪", "四象", "八卦"].map((title, i) => (
+        <div hidden={i !== 0} data-stage={i}>
+          <h3>{title}</h3>
+          <div class="row">
+            {!i ? (
+              <svg
+                viewBox="0 0 100 100"
+                width="110"
+                height="110"
+                aria-label="太极"
+              >
+                <circle
+                  cx="50"
+                  cy="50"
+                  r="48"
+                  fill="var(--card)"
+                  stroke="currentColor"
+                />
+                <path
+                  d="M50 2a48 48 0 0 1 0 96a24 24 0 0 1 0-48a24 24 0 0 0 0-48"
+                  fill="currentColor"
+                />
+                <circle cx="50" cy="26" r="6" fill="currentColor" />
+                <circle cx="50" cy="74" r="6" fill="var(--card)" />
+              </svg>
+            ) : (
+              Array.from({ length: 2 ** i }, (_, j) => (
+                <div>
+                  <svg width="60" height="60" viewBox="0 0 64 60">
+                    {Array.from({ length: i }, (_, k) => (
+                      <path
+                        transform={"translate(0," + (47 - k * 16) + ")"}
+                        fill="currentColor"
+                        d={
+                          (j >> (i - 1 - k)) & 1
+                            ? "M0 0h28v9H0zM36 0h28v9H36z"
+                            : "M0 0h64v9H0z"
+                        }
+                      />
+                    ))}
+                  </svg>
+                  <br />
+                  {
+                    [
+                      [""],
+                      ["阳", "阴"],
+                      ["太阳", "少阴", "少阳", "太阴"],
+                      [..."乾兑离震巽坎艮坤"],
+                    ][i][j]
+                  }
+                </div>
+              ))
+            )}
+          </div>
+        </div>
+      ))
+    }
+  </div>
+  <div class="row tabs">
+    {
+      ["太极", "两仪", "四象", "八卦"].map((s, i) => (
+        <button data-step={i} aria-pressed={i === 0 ? "true" : "false"}>
+          {s}
+        </button>
+      ))
+    }
+  </div>
+</section>
+<script>
+  const controls = document.querySelectorAll<HTMLButtonElement>("[data-step]");
+  controls.forEach(
+    (c) =>
+      (c.onclick = () => {
+        controls.forEach((x) =>
+          x.setAttribute("aria-pressed", String(c === x)),
+        );
+        document
+          .querySelectorAll<HTMLElement>("[data-stage]")
+          .forEach((x) => (x.hidden = x.dataset.stage !== c.dataset.step));
+      }),
+  );
+</script>
+<style>
+  .birth {
+    text-align: center;
+  }
+  .birth .row {
+    justify-content: center;
+  }
+  .birth [data-stage] .row {
+    min-height: 150px;
+    gap: 26px;
+    color: var(--jade);
+  }
+  .birth [data-stage]:not([hidden]) svg {
+    animation: grow 0.6s both;
+  }
+  @keyframes grow {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+</style>

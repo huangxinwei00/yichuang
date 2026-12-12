@@ -1,0 +1,25 @@
+---
+const { b } = Astro.props as { b: string };
+---
+
+<svg
+  class="mark"
+  viewBox="0 0 64 58"
+  role="img"
+  aria-label={b
+    .split("")
+    .reverse()
+    .map((c) => (c === "1" ? "阳" : "阴"))
+    .join("、")}
+  >{
+    [...b]
+      .reverse()
+      .map((v, i) => (
+        <path
+          fill="currentColor"
+          transform={"translate(0," + i * 10 + ")"}
+          d={v === "1" ? "M0 1h64v7H0z" : "M0 1h28v7H0z M36 1h28v7H36z"}
+        />
+      ))
+  }</svg
+>

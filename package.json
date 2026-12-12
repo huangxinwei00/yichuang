@@ -1,0 +1,32 @@
+{
+  "name": "guanxiang",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "check": "astro check",
+    "validate:data": "node scripts/validate.mjs",
+    "test": "vitest run tests/unit",
+    "test:e2e": "playwright test",
+    "build": "npm run validate:data && astro build && node scripts/audit.mjs && node scripts/offline.mjs",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "astro": "5.18.2",
+    "opencc-js": "^1.0.5",
+    "sharp": "^0.34.3",
+    "idb-keyval": "^6.2.1",
+    "qrcode": "^1.5.4",
+    "lunar-javascript": "^1.6.13"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.4",
+    "@playwright/test": "^1.52.0",
+    "typescript": "~5.8.3",
+    "vitest": "^3.2.4",
+    "@types/node": "^22.0.0",
+    "@types/qrcode": "^1.5.5",
+    "prettier": "^3.5.3",
+    "prettier-plugin-astro": "^0.14.1"
+  }
+}

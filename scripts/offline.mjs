@@ -1,0 +1,41 @@
+import { readdirSync, readFileSync, writeFileSync, statSync } from "node:fs";
+import { createHash } from "node:crypto";
+import sharp from "sharp";
+for (const size of [192, 512])
+  await sharp("public/seal.svg")
+    .resize(size)
+    .png()
+    .toFile("dist/icon-" + size + ".png");
+const hash = createHash("sha256");
+const packs = Array.from({ length: 5 }, () => ({ bytes: 0, files: [] }));
+for (const file of readdirSync("dist", { recursive: true }).sort()) {
+  const path = file.replaceAll("\\", "/"),
+    name = "dist/" + file;
+  if (!statSync(name).isFile() || ["packs.json", "sw.js"].includes(path))
+    continue;
+  hash.update(path).update(readFileSync(name));
+  const rel = path.replace(/index\.html$/, "");
+  const local = rel.replace(/^hant\//, "");
+  const pack =
+    packs[
+      path.startsWith("images/")
+        ? 4
+        : local.startsWith("gua/")
+          ? 1
+          : local.startsWith("yizhuan/")
+            ? 2
+            : /^(learn|stories|scholars|wiki|practice|recite|atlas|search|daily|divine)\//.test(
+                  local,
+                )
+              ? 3
+              : 0
+    ];
+  pack.files.push("./" + rel);
+  pack.bytes += statSync(name).size;
+}
+const version = hash.digest("hex").slice(0, 12);
+writeFileSync("dist/packs.json", JSON.stringify({ version, packs }));
+writeFileSync(
+  "dist/sw.js",
+  readFileSync("scripts/worker.js", "utf8").replace("VERSION", version),
+);
