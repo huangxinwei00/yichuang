@@ -34,8 +34,21 @@ for (const f of files) {
 if (text.includes("干为天")) throw Error("乾字转换错误");
 if (text.includes("\ue010") || text.includes("\ue011"))
   throw Error("未剥离原文标记");
-if (text.includes("玩其佔") || text.includes("日中見鬥") || text.includes("鴻漸於幹"))
-  throw Error("繁体底本被误转换");
+if (
+  text.includes("玩其佔") ||
+  text.includes("見鬥") ||
+  text.includes("鴻漸於幹") ||
+  text.includes("幹肉") ||
+  text.includes("幹胏") ||
+  text.includes("山上有澤，鹹") ||
+  text.includes("澤山鹹") ||
+  text.includes("鹹感") ||
+  text.includes("儉德闢難") ||
+  text.includes("筮佔") ||
+  text.includes("佔斷") ||
+  text.includes("徵吉")
+)
+  throw Error("繁体底本或专名被误转换");
 if (
   text.includes("蓋取諸周易/夬。") ||
   text.includes("盖取诸周易/夬。")

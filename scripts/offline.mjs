@@ -1,6 +1,7 @@
-import { readdirSync, readFileSync, writeFileSync, statSync } from "node:fs";
+import { readdirSync, readFileSync, writeFileSync, statSync, rmSync } from "node:fs";
 import { createHash } from "node:crypto";
 import sharp from "sharp";
+rmSync("dist/fonts/kai.ttf", { force: true });
 for (const size of [192, 512])
   await sharp("public/seal.svg")
     .resize(size)
@@ -33,7 +34,7 @@ for (const file of readdirSync("dist", { recursive: true }).sort()) {
           ? 5
           : path.startsWith("images/")
             ? 4
-            : local.startsWith("gua/")
+            : local.startsWith("gua/") || path === "fonts/book.woff2"
               ? 1
               : local.startsWith("yizhuan/")
                 ? 2

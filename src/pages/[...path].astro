@@ -46,7 +46,12 @@ const entries = [
   ["yizhuan", "十翼精读", "循传文，解经义", "compass"],
   ["divine", "起卦体验", "动手体会变化", "moon"],
 ];
-const pageTitle=convert(title.replace(/[\ue010\ue011]/g,""),!!prefix);
+const rawTitle = title.replace(/[\ue010\ue011]/g, "");
+const pageTitle = title.startsWith("\ue010")
+  ? prefix
+    ? rawTitle
+    : toHans(rawTitle)
+  : convert(rawTitle, !!prefix);
 const canonical = Astro.site ? new URL(base + route, Astro.site) : undefined;
 ---
 
@@ -73,7 +78,7 @@ const canonical = Astro.site ? new URL(base + route, Astro.site) : undefined;
     />
     <meta property="og:title" content={title+" · 观象"}/>
     <meta property="og:type" content={route?"article":"website"}/>
-    <meta property="og:description" content={entry?.description||g?.image||"观天地之象，悟变化之道。让每个人都读懂易经。"}/>
+    <meta property="og:description" content={entry?.description||(g?keep(g.image):"观天地之象，悟变化之道。让每个人都读懂易经。")}/>
     <script type="application/ld+json" is:inline set:html={JSON.stringify({"@context":"https://schema.org","@type":route?"WebPage":"WebSite",name:pageTitle,url:canonical?.href,inLanguage:prefix?"zh-Hant":"zh-Hans",isAccessibleForFree:true,breadcrumb:canonical?{"@type":"BreadcrumbList",itemListElement:[{"@type":"ListItem",position:1,name:prefix?"觀象":"观象",item:new URL(base,Astro.site).href},...(route?[{"@type":"ListItem",position:2,name:pageTitle,item:canonical.href}]:[])]}:undefined})}/>
     <link rel="icon" href={root + "seal.svg"} /><link
       rel="manifest"
@@ -112,7 +117,11 @@ const canonical = Astro.site ? new URL(base + route, Astro.site) : undefined;
     <script is:inline>
       try {
         document.documentElement.dataset.theme = localStorage.theme || "light";
-        document.documentElement.dataset.motion = localStorage.motion || "on";
+        document.documentElement.dataset.motion =
+          localStorage.motion ||
+          (matchMedia("(prefers-reduced-motion: reduce)").matches
+            ? "off"
+            : "on");
       } catch {}
     </script>
   </head>

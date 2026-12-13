@@ -1,3 +1,4 @@
+import sys; sys.path.insert(0, '.local/py')
 from fontTools import subset
 from pathlib import Path
 from bs4 import BeautifulSoup

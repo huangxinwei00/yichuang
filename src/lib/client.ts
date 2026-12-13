@@ -33,8 +33,11 @@ click("menu", () => {
   );
 });
 click("theme", () => {
+  const cur = doc.dataset.theme;
+  if (cur && cur !== "dark") localStorage.lightTheme = cur;
   localStorage.theme = doc.dataset.theme =
-    doc.dataset.theme === "dark" ? "light" : "dark";
+    cur === "dark" ? localStorage.lightTheme || "light" : "dark";
+  dispatchEvent(new Event("gx:prefs"));
 });
 const onReady = (fn: () => void) =>
   document.readyState === "complete"
@@ -198,15 +201,27 @@ if ($("wingText")) {
   set("streak:" + day, day);
   set("chapter:" + route, day);
 }
-function speak(text: string) {
+window.speechSynthesis?.getVoices();
+async function speak(text: string) {
   if (!("speechSynthesis" in window))
     return alert(t("浏览器暂不支持朗读", "瀏覽器暫不支援朗讀"));
   if (speechSynthesis.speaking) {
     speechSynthesis.cancel();
     return;
   }
-  const voices = speechSynthesis.getVoices();
-  if (!voices.some((v) => /^(zh|cmn|yue)/i.test(v.lang)))
+  let voices = speechSynthesis.getVoices();
+  if (!voices.length) {
+    await new Promise<void>((resolve) => {
+      const done = () => {
+        speechSynthesis.removeEventListener("voiceschanged", done);
+        resolve();
+      };
+      speechSynthesis.addEventListener("voiceschanged", done);
+      setTimeout(done, 350);
+    });
+    voices = speechSynthesis.getVoices();
+  }
+  if (voices.length && !voices.some((v) => /^(zh|cmn|yue)/i.test(v.lang)))
     return alert(t("设备没有中文语音", "裝置沒有中文語音"));
   const music = $<HTMLAudioElement>("ambient"),
     playing = music && !music.paused;
@@ -258,15 +273,6 @@ if ($("filter")) {
         layout(el.dataset.view!);
       }),
   );
-  choose("filter", (v) => {
-    if ($("hint") && document.querySelector(".wheelTools")) layout("0");
-    const q = v.toLowerCase().trim();
-    list.forEach(
-      (el) => (el.hidden = !el.dataset.find!.toLowerCase().includes(q)),
-    );
-    $("count").textContent =
-      list.filter((x) => !x.hidden).length + " " + t("条结果", "條結果");
-  });
   choose("angle", (v) => catalog.style.setProperty("--angle", v + "deg"));
   choose("zoom", (v) =>
     catalog.style.setProperty("--diameter", Number(v) * 8 + "px"),

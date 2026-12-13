@@ -41,8 +41,13 @@ function validRecord(key: string, value: unknown) {
   const day = typeof value === "number" && Number.isSafeInteger(value);
   if (!id || id.length > 500) return false;
   if (
-    ["read", "review", "wrong", "interval", "note", "fav"].includes(type) &&
+    ["read", "wrong", "note", "fav"].includes(type) &&
     !/^(?:[1-9]|[1-5]\d|6[0-4])$/.test(id)
+  )
+    return false;
+  if (
+    ["review", "interval"].includes(type) &&
+    !/^(?:[1-9]|[1-5]\d|6[0-4])(?::[1-7])?$/.test(id)
   )
     return false;
   switch (type) {
@@ -171,7 +176,10 @@ export async function study(
       '</p><div class="panel row">' +
       Object.entries(prefs)
         .map(([k, opts], i) => {
-          const cur = localStorage[k] || defaults[k];
+          const cur =
+            k === "motion"
+              ? document.documentElement.dataset.motion || defaults[k]
+              : localStorage[k] || defaults[k];
           return (
             "<label>" +
             prefLabels[i] +
@@ -232,9 +240,29 @@ export async function study(
   for (const k of Object.keys(prefs))
     choose(k, (v) => {
       localStorage[k] = v;
-      if (k === "motion") document.documentElement.dataset.motion = v;
-      else document.documentElement.style.setProperty("--" + k, v);
+      if (k === "motion") {
+        document.documentElement.dataset.motion = v;
+        window.dispatchEvent(new Event("gx:prefs"));
+      } else {
+        if (k === "bodyfont" && v === "Kai") {
+          const extended = new FontFace(
+            "KaiText",
+            `url("${ctx.root}fonts/book.woff2")`,
+            { display: "swap" },
+          );
+          document.fonts.add(extended);
+          document.documentElement.style.setProperty(
+            "--serif",
+            "Kai, KaiText, STKaiti, KaiTi, serif",
+          );
+        }
+        document.documentElement.style.setProperty("--" + k, v);
+      }
     });
+  window.addEventListener("gx:prefs", () => {
+    const el = $<HTMLSelectElement>("motion");
+    if (el) el.value = document.documentElement.dataset.motion || "on";
+  });
   await profile(ctx, rows);
   for (const [key, value] of rows) {
     const sep = key.indexOf(":");
@@ -256,10 +284,21 @@ export async function study(
     a.className = "panel";
     a.dataset.kind = k;
     a.dataset.when = i;
+    const [guaKey, verseKey] = i.split(":");
+    const verseLabels = [
+      t("卦辞", "卦辭"),
+      "大象",
+      "初爻",
+      "二爻",
+      "三爻",
+      "四爻",
+      "五爻",
+      "上爻",
+    ];
     const g =
         k === "word" || k === "journal" || k === "daily" || k === "test"
           ? undefined
-          : book[+i - 1],
+          : book[+guaKey - 1],
       head = document.createElement("a");
     head.className = "link";
     head.textContent =
@@ -279,8 +318,12 @@ export async function study(
       " · " +
       (k === "word"
         ? i
-        : g?.name ||
-          new Date(+i * (k === "journal" ? 1 : 86400000)).toLocaleDateString());
+        : g
+          ? g.name +
+            (k === "review"
+              ? " · " + verseLabels[+(verseKey || 0)]
+              : "")
+          : new Date(+i * (k === "journal" ? 1 : 86400000)).toLocaleDateString());
     if (k === "mark") {
       const [page, lang] = i.split("#");
       if (/^(gua|yizhuan)\/[\w-]+\/$/.test(page))

@@ -1,0 +1,24 @@
+---
+import {book,keep} from '../lib/book';
+import {experts} from '../lib/library';
+import notes from '../../data/readings.json';
+const {base,section}=Astro.props;
+const eras=[
+ ['先秦','经与传的层次','从一卦的卦辞、爻辞入手，再读《彖》《象》怎样解释它们。经传各篇的成书年代和作者仍有争论。','gua/01-qian/'],
+ ['两汉','象数与经学','汉代易学发展出卦气、消息、八宫等解释方法。唐人李鼎祚汇集前人注说，提供了观察汉易的窗口。','scholars/li/'],
+ ['魏晋','从众爻中求主旨','读王弼注时，观察他怎样从一卦中找出主爻，借此解释其余爻的关系。','scholars/wangbi/'],
+ ['唐','注与疏','《周易正义》以王弼、韩康伯注为基础。阅读时分别标出经文、注和疏，追问疏在解释哪一层。','scholars/kong/work/'],
+ ['北宋','易图与义理','邵雍的象数研究与程颐的义理阐发提供了两种切入点。可以分别从图的次序和爻的处境读同一卦。','scholars/cheng/'],
+ ['南宋','经传与筮法','朱熹重视经传的区别，也关注占筮语境。对读《周易本义》和《易学启蒙》，看取辞与解经有何联系。','scholars/zhu/'],
+ ['明','卦象的对照','来知德重视错综等卦象关系。试把一卦上下颠倒，比较两卦的卦名与卦辞。','scholars/lai/'],
+ ['当代','回到文本','并排读底本、译文和自己的笔记。把能在原文找到的字句与个人引申分开记录。','yizhuan/']
+];
+---
+{section==='history'&&<><p>沿着经、注、疏与图书之学的线索，选择一个时代进入阅读。</p><div class="timeline">{eras.map(([time,title,text,url])=><section class="panel"><small>{time}</small><h2>{title}</h2><p>{text}</p><a class="link" href={base+url}>延伸阅读 ↗</a></section>)}</div><div class="row">{experts.map(e=><a class="btn" href={base+'scholars/'+e.slug+'/'}>{e.name}</a>)}</div></>}
+{section==='quotes'&&<><p>从《大象》体会六十四种处境。点选卦名，可回到相应的经传原文。</p><div class="pair">{book.map((g,i)=><section class="panel"><a class="link" href={base+g.url+'#line-2'}>{g.num} · {keep(g.full)} ↗</a><blockquote>{keep(g.image)}</blockquote><p>{notes[i][4]}</p><button class="btn" data-quote={g.num}>分享名句</button></section>)}</div></>}
+<script>
+for(const btn of document.querySelectorAll<HTMLButtonElement>('[data-quote]'))btn.onclick=async()=>{
+ const parent=btn.closest('section')!;
+ await (await import('../lib/extras')).shareCard(parent.querySelector('a')!.innerText.replace('↗',''),parent.querySelector('blockquote')!.innerText,document.documentElement.dataset.root+'images/'+btn.dataset.quote+'.webp',parent.querySelector('a')!.href)
+};
+</script>

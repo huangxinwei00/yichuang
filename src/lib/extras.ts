@@ -120,19 +120,28 @@ export async function shareCard(
     document.querySelector<HTMLImageElement>("#reader>img")?.src ||
     document.documentElement.dataset.root + "images/hero.webp";
   await art.decode();
-  const w = Math.min(art.width, 2 * art.height),
-    h = w / 2;
-  c.drawImage(
-    art,
-    (art.width - w) / 2,
-    (art.height - h) / 2,
-    w,
-    h,
-    0,
-    0,
-    900,
-    450,
-  );
+  if (art.width < art.height * 1.4) {
+    c.fillStyle = "#efe9dc";
+    c.fillRect(0, 0, 900, 450);
+    const scale = Math.min(900 / art.width, 450 / art.height),
+      dw = art.width * scale,
+      dh = art.height * scale;
+    c.drawImage(art, (900 - dw) / 2, (450 - dh) / 2, dw, dh);
+  } else {
+    const w = Math.min(art.width, 2 * art.height),
+      h = w / 2;
+    c.drawImage(
+      art,
+      (art.width - w) / 2,
+      (art.height - h) / 2,
+      w,
+      h,
+      0,
+      0,
+      900,
+      450,
+    );
+  }
   await document.fonts?.load("60px Kai").catch(() => {});
   const hant = document.documentElement.lang === "zh-Hant";
   c.fillStyle = "#a6382c";

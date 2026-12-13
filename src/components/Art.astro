@@ -1,8 +1,11 @@
 ---
 const { name, alt, hero = false } = Astro.props;
-const square=/^(58b|59[ab]?|6[0-3][ab]?|64a?)$/.test(name);
-const late=square||['56b','57','57b','58','58a','64b'].includes(name);
-const width=square?502:late?1080:1774;
+const square = /^(58b|59[ab]?|6[0-3][ab]?|64a?)$/.test(name);
+const wide1080 = ["56b", "57", "57b", "58", "58a"].includes(name);
+const ratio32 = name === "64b";
+const late = square || wide1080 || ratio32;
+const width = square ? 502 : late ? 1080 : 1774;
+const height = square ? 502 : wide1080 ? 540 : ratio32 ? 720 : 887;
 const file = import.meta.env.BASE_URL.replace(/\/?$/, "/") + "images/" + name;
 ---
 
@@ -13,6 +16,6 @@ const file = import.meta.env.BASE_URL.replace(/\/?$/, "/") + "images/" + name;
   loading={hero ? "eager" : "lazy"}
   fetchpriority={hero ? "high" : "auto"}
   width={width}
-  height={square?502:late?720:887}
+  height={height}
   alt={alt}
 />

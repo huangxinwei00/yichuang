@@ -14,8 +14,13 @@ it("64 unique diagrams and reversible transformations", () => {
     "乾为天，终日乾乾，系辞，噬干肉",
   );
   expect(
-    convert("系辞，占问，火就干处，一张干纸，亢是只知进取", true),
-  ).toBe("繫辭，占問，火就乾處，一張乾紙，亢是只知進取");
+    convert(
+      "系辞，占问，筮占，占断，火就干处，一张干纸，咬带骨干肉，正午见斗，咸感应迅速，征吉，复用来知，亢是只知进取",
+      true,
+    ),
+  ).toBe(
+    "繫辭，占問，筮占，占斷，火就乾處，一張乾紙，咬帶骨乾肉，正午見斗，咸感應迅速，征吉，復用來知，亢是只知進取",
+  );
 });
 it("all moving counts", () => {
   for (let n = 0; n <= 6; n++) {
@@ -35,7 +40,14 @@ it("casting bounds", () => {
   }
 });
 it("backup integrity", async () => {
-  const text = JSON.stringify({ v: 1, rows: [["note:1", "私人文字"]] });
+  const text = JSON.stringify({
+    v: 1,
+    rows: [
+      ["note:1", "私人文字"],
+      ["review:1:2", 20400],
+      ["interval:1:2", 4],
+    ],
+  });
   const cipher = await protect(text, "test");
   expect(cipher).not.toContain("私人");
   expect(await restore(cipher, "test")).toEqual(JSON.parse(text).rows);

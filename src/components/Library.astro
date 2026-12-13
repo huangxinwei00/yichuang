@@ -1,0 +1,14 @@
+---
+import {terms,courses,experts,termURL} from '../lib/library';
+import {book,keep} from '../lib/book';
+const {route,base}=Astro.props as {route:string,base:string};
+const [section,slug,work]=route.split('/');
+const term=terms.find(x=>x.slug===slug),person=experts.find(x=>x.slug===slug),lesson=courses.find(x=>x.slug===slug);
+const g=book[(term?.gua||person?.id||lesson?.id||1)-1];
+---
+<article class="library">
+{term&&<><small>{term.py} · 易学词条</small><h1>{term.name}</h1><p>{term.body}</p><button class="btn" data-word={term.name+' · '+term.py}>加入生词本</button><h2>相关概念</h2><div class="row">{term.rel.map(r=><a class="btn" href={base+termURL(r)}>{r}</a>)}</div></>}
+{lesson&&<><small>研习课程 · {lesson.slug}</small><h1>{lesson.name}</h1><p>{lesson.body}</p><h2>一起试读</h2><p>{lesson.example}</p><aside class="panel"><h3>动手练习</h3><p>{lesson.task}</p><div class="row"><a class="link" href={base+termURL(lesson.term)}>{lesson.term} ↗</a><a class="btn" href={base+(lesson.id>0&&['07','11','12'].includes(slug)?'divine/':'atlas/?b='+g.binary)}>打开实验</a></div></aside><div class="row"><button id="completeLesson" class="btn primary" data-lesson={slug}>学完这一课</button><a class="btn" href={base+'practice/?lesson='+slug}>章节自测</a>{courses[+slug]&&<a class="link" href={base+'learn/'+courses[+slug].slug+'/'}>下一课 →</a>}</div></>}
+{person&&<><small>{person.era} · {person.school}</small><h1>{work?'《'+person.work+'》':person.name}</h1><p>{work?person.task:person.body}</p><a class="btn" href={base+'scholars/'+slug+(work?'/':'/work/')}>{work?person.name:'《'+person.work+'》'} →</a><h2>对读方法</h2><p>{work?person.body:person.task}</p><small>本站编写的阅读引导。查阅原著时请核对版本与篇名。</small></>}
+<h2>回到经典</h2><a class="panel" href={base+g.url}><h3>{keep(g.full)} ↗</h3><p>{keep(g.image)}</p></a><a class="link" href={base+section+'/'}>返回目录</a>
+</article>

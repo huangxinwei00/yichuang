@@ -1,0 +1,33 @@
+<details class="sound"><summary>听音 · 阅读设置</summary><div class="row panel">
+<label>环境音 <select id="sound"><option value="">关闭</option><option value="strings">松间 · 五声弦乐</option><option value="rain">夜雨</option><option value="stream">山溪</option><option value="bamboo">风竹与鸟鸣</option></select></label>
+<label>音量 <input id="volume" type="range" min="0" max="1" step="0.05" value=".3"/></label>
+<label>语速 <input id="rate" type="range" min=".5" max="1.6" step=".1" value="1"/></label>
+<label>声音 <select id="voice"><option value="">系统中文</option></select></label>
+<label>纸色 <select id="paper"><option value="light">宣纸</option><option value="white">素白</option><option value="green">青竹</option><option value="dark">墨蓝</option></select></label>
+<button id="motionSetting" class="btn">切换动画</button><output id="audioStatus"></output>
+</div></details>
+<audio loop preload="none" id="ambient"></audio>
+<script>
+const a=document.querySelector<HTMLAudioElement>('#ambient')!;
+const doc=document.documentElement,hant=doc.lang==='zh-Hant';
+const field=(s:string)=>document.getElementById(s) as HTMLInputElement;
+const paper=document.querySelector<HTMLSelectElement>('#paper')!;
+const voice=document.querySelector<HTMLSelectElement>('#voice')!;
+function voices(){voice.options.length=1;for(const v of window.speechSynthesis?.getVoices()||[])if(/^(zh|cmn|yue)/i.test(v.lang))voice.add(new Option(v.name,v.voiceURI));voice.value=localStorage.voice||''}
+voices();window.speechSynthesis?.addEventListener('voiceschanged',voices);
+voice.onchange=()=>localStorage.voice=voice.value;
+for(const id of ['volume','rate']){const el=field(id);el.value=localStorage[id]||el.value;el.oninput=()=>{localStorage[id]=el.value;a.volume=+field('volume').value}}
+field('sound').onchange=async()=>{const v=field('sound').value;a.pause();field('audioStatus').textContent='';if(!v){a.removeAttribute('src');return}a.src=doc.dataset.root+'audio/'+v+'.wav';a.volume=+field('volume').value;try{await a.play()}catch{field('audioStatus').textContent=hant?'此音源目前無法使用。':'此音源当前不可用。'}};
+const motion=field('motionSetting');
+function syncPrefs(){
+ const cur=doc.dataset.theme||'light';
+ if([...paper.options].some(o=>o.value===cur))paper.value=cur;
+ const on=doc.dataset.motion!=='off';
+ motion.setAttribute('aria-pressed',String(on));
+ motion.textContent=hant?(on?'動畫：開':'動畫：關'):(on?'动画：开':'动画：关');
+}
+syncPrefs();
+window.addEventListener('gx:prefs',syncPrefs);
+paper.onchange=()=>{const v=paper.value;if(v!=='dark')localStorage.lightTheme=v;localStorage.theme=doc.dataset.theme=v;window.dispatchEvent(new Event('gx:prefs'))};
+motion.onclick=()=>{const next=doc.dataset.motion==='off'?'on':'off';localStorage.motion=doc.dataset.motion=next;window.dispatchEvent(new Event('gx:prefs'))};
+</script>

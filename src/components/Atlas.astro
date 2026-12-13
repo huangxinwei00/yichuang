@@ -1,0 +1,43 @@
+---
+import {terms,termURL} from '../lib/library';
+import {trigrams,bits,keep} from '../lib/book';
+const {base}=Astro.props;
+const compass=['乾巽坎艮坤震離兌','離坤兌乾坎艮震巽'];
+const directions=(seq:string)=>[...seq].map((c,i)=>{const a=Math.PI*i/4;return {c,i,x:Math.sin(a),y:-Math.cos(a),b:bits[trigrams.indexOf(c)]}});
+const points=[[150,225],[150,45],[47,138],[253,138],[150,138]];
+const star=[1,2].flatMap(j=>Array.from({length:5},(_,i)=>({j,a:i*Math.PI*2/5,b:(i+j)*Math.PI*2/5})));
+const pairs=[[1,6],[2,7],[3,8],[4,9],[5,10]];
+---
+<section class="panel cosmic">
+<h2>先天与后天</h2><p>古图南上北下。点击经卦，观察它在两套方位中的位置。</p>
+<div class="row tabs">{['先天 · 对待','后天 · 流行'].map((s,i)=><button data-chart={i} aria-pressed={!i}>{s}</button>)}</div>
+{compass.map((seq,k)=><div hidden={!!k} class="compass"><svg viewBox="-180 -180 360 360" role="group" aria-label="八卦方位图">
+{[50,130,155].map(r=><circle r={r} fill="none" stroke="var(--line)"/>)}<text text-anchor="middle" y="6">{k?'后天':'先天'}</text>
+{directions(seq).map(({c,i,x,y,b})=><g role="button" aria-label={keep(c)} tabindex="0" data-sign={trigrams.indexOf(c)}><line x1={x*50} y1={y*50} x2={x*130} y2={y*130} stroke="var(--line)"/><circle cx={x*96} cy={y*96} r="32" fill="var(--paper)"/><text x={x*96} y={y*96-6}>{keep(c)}</text>{[...b].reverse().map((v,n)=><path transform={'translate('+(x*96-16)+' '+(y*96+n*6+1)+')'} d={v==='1'?'M0 0H32':'M0 0H14M18 0H32'} stroke="currentColor" stroke-width="3"/>)}<text x={x*144} y={y*144+5} font-size="12">{['南','西南','西','西北','北','东北','东','东南'][i]}</text></g>)}
+</svg></div>)}
+<output id="chartSummary"></output><div class="row"><label>缩放 <input type="range" id="mapScale" min="75" max="155" value="100"/></label><a class="link" href={base+'yizhuan/shuogua/'}>说卦传 →</a></div>
+</section>
+<section class="pair"><div class="panel"><h2>河图</h2><svg viewBox="0 0 300 280" aria-label="南二七，北一六，东三八，西四九，中央五十">{pairs.map(([a,b],i)=><g>{[a,b].map((n,j)=><g transform={'translate('+points[i][0]+' '+(points[i][1]+j*30)+')'}>{Array.from({length:n},(_,k)=><circle cx={(k-(n-1)/2)*9} r={3.5} fill={n%2?'none':'currentColor'} stroke="currentColor"/>)}<text y="-8" font-size="12">{n}</text></g>)}</g>)}</svg><p>奇数空心，偶数实心。找出相差五的数对。</p></div>
+<div class="panel"><h2>洛书</h2><svg viewBox="0 0 300 280" aria-label="四九二、三五七、八一六">{[4,9,2,3,5,7,8,1,6].map((n,i)=><g transform={'translate('+(64+i%3*86)+' '+(53+Math.floor(i/3)*86)+')'}><rect x="-43" y="-43" width="86" height="86" fill="none" stroke="var(--line)"/><text y="9" font-size="29">{n}</text></g>)}</svg><p>试着把每行、每列和两条对角线上的数加起来。</p></div></section>
+<section class="panel cosmic"><h2>五行生克</h2><svg class="phase" viewBox="-155 -155 310 310">{star.map(({a,b,j})=><line stroke={j===1?'var(--jade)':'var(--red)'} stroke-dasharray={j===2?'5 4':'none'} x1={Math.sin(a)*114} y1={-Math.cos(a)*114} x2={Math.sin(b)*114} y2={-Math.cos(b)*114}/>)}{[...'木火土金水'].map((c,i)=><g role="button" tabindex="0" data-phase={i} transform={'translate('+Math.sin(i*Math.PI*2/5)*114+' '+(-Math.cos(i*Math.PI*2/5)*114)+')'}><circle r="25" fill="var(--paper)"/><text y="6">{c}</text></g>)}</svg><output id="phases">实线相生，虚线相克。点选一个节点查看关系。</output></section>
+<section class="panel"><h2>概念之间</h2><select id="node" aria-label="中心概念">{terms.map((t,i)=><option value={i}>{t.name}</option>)}</select>{terms.map((t,i)=><div hidden={!!i} data-links={i}><p>{t.body}</p><a class="link" href={base+termURL(t.name)}>进入词条 ↗</a><div class="row tabs">{t.rel.map(n=><button data-node={terms.findIndex(x=>x.name===n)}>{n}</button>)}</div></div>)}</section>
+<script>
+const q=(s:string)=>[...document.querySelectorAll<HTMLElement>(s)];
+const on=(sel:string,fn:(x:HTMLElement)=>void)=>q(sel).forEach(x=>{x.onclick=()=>fn(x);if(x.tagName==='g')x.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();fn(x)}}});
+const tw=document.documentElement.lang==='zh-Hant';const dirs=tw?'南 西南 西 西北 北 東北 東 東南':'南 西南 西 西北 北 东北 东 东南';
+function sign(i:number){
+ q('[data-sign]').forEach(n=>n.setAttribute('aria-pressed',String(Number(n.dataset.sign)===i)));
+ const c='乾兌離震巽坎艮坤'[i], d=(s:string)=>dirs.split(' ')[s.indexOf(c)];
+ document.querySelector('#chartSummary')!.textContent=(tw?c:'乾兑离震巽坎艮坤'[i])+' · '+(tw?'天澤火雷風水山地':'天泽火雷风水山地')[i]+'　先天 '+d('乾巽坎艮坤震離兌')+'　'+(tw?'後天 ':'后天 ')+d('離坤兌乾坎艮震巽')
+}
+sign(0);on('[data-sign]',x=>sign(+x.dataset.sign!));
+on('[data-chart]',x=>{q('[data-chart]').forEach(n=>n.setAttribute('aria-pressed',String(n===x)));q('.compass').forEach((n,i)=>n.hidden=i!==+x.dataset.chart!)});
+document.getElementById('mapScale')!.oninput=e=>q('.compass svg').forEach(n=>n.style.width=(e.target as HTMLInputElement).value+'%');
+on('[data-phase]',x=>{const i=+x.dataset.phase!,s='木火土金水';q('[data-phase]').forEach(n=>n.setAttribute('aria-pressed',String(n===x)));document.querySelector('#phases')!.textContent=s[(i+4)%5]+'生'+s[i]+'，'+s[i]+'生'+s[(i+1)%5]+'。'+s[(i+3)%5]+'克'+s[i]+'，'+s[i]+'克'+s[(i+2)%5]+'。'});
+const node=document.querySelector<HTMLSelectElement>('#node')!;
+node.oninput=()=>q('[data-links]').forEach((x,i)=>x.hidden=i!==+node.value);
+on('[data-node]',x=>{node.value=x.dataset.node!;node.dispatchEvent(new Event('input'))});
+</script>
+<style>
+svg{display:block;width:100%;max-width:470px;margin:auto;text-anchor:middle;color:var(--jade)}text{fill:currentColor;font-family:var(--serif)}.compass{overflow:auto;max-height:540px}.compass svg{max-width:650px;min-width:280px}.cosmic{text-align:center}.cosmic .row{justify-content:center}g[role]{cursor:pointer}g[role]:hover,g[aria-pressed=true]{color:var(--red);font-weight:bold}g[aria-pressed=true] circle{stroke:currentColor}
+</style>

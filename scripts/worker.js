@@ -8,6 +8,7 @@ self.addEventListener("install", (e) =>
         data = await r.clone().json();
       await c.put("./packs.json", r);
       await c.addAll(data.packs[0].files);
+      await self.skipWaiting();
     })(),
   ),
 );

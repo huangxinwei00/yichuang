@@ -1,0 +1,578 @@
+[
+  {
+    "id": 1,
+    "source": "https://zh.wikisource.org/zh-hant/%E5%91%A8%E6%98%93%E6%AD%A3%E7%BE%A9/01%E4%B9%BE",
+    "section": "01乾",
+    "quote": "天者定體之名，「乾」者體用之稱。",
+    "revision": "2676007",
+    "part": "疏",
+    "review": "电子录文摘录，待复校"
+  },
+  {
+    "id": 2,
+    "source": "https://zh.wikisource.org/zh-hant/%E5%91%A8%E6%98%93%E6%AD%A3%E7%BE%A9/01%E5%9D%A4",
+    "section": "01坤",
+    "quote": "坤，貞之所利，利於牝馬也。馬在下而行者也，而又牝焉，順之至也。至順而後乃「亨」，故唯利於「牝馬之貞」。",
+    "revision": "2404938",
+    "part": "夹注",
+    "review": "电子录文摘录，待复校"
+  },
+  {
+    "id": 3,
+    "source": "https://zh.wikisource.org/zh-hant/%E5%91%A8%E6%98%93%E6%AD%A3%E7%BE%A9/01%E5%B1%AF",
+    "section": "01屯",
+    "quote": "剛柔始交，是以「屯」也。不交則否，故屯乃大亨也。大亨則無險，故「利貞」。",
+    "revision": "2689596",
+    "part": "夹注",
+    "review": "电子录文摘录，待复校"
+  },
+  {
+    "id": 4,
+    "source": "https://zh.wikisource.org/zh-hant/%E5%91%A8%E6%98%93%E6%AD%A3%E7%BE%A9/01%E8%92%99",
+    "section": "01蒙",
+    "quote": "「筮」，筮者決疑之物也。童蒙之來求我，欲決所惑也。決之不一，不知所從，則復惑也。故初筮則告，再、三則瀆。瀆，蒙也。能為初筮，其唯二乎？以剛處中，能斷夫疑者也。",
+    "revision": "2404940",
+    "part": "夹注",
+    "review": "电子录文摘录，待复校"
+  },
+  {
+    "id": 5,
+    "source": "https://zh.wikisource.org/zh-hant/%E5%91%A8%E6%98%93%E6%AD%A3%E7%BE%A9/02%E9%9C%80",
+    "section": "02需",
+    "quote": "謂五也，位乎天位，用其中正，以此待物，需道畢矣，故「光亨貞吉」。",
+    "revision": "2404946",
+    "part": "夹注",
+    "review": "电子录文摘录，待复校"
+  },
+  {
+    "id": 6,
+    "source": "https://zh.wikisource.org/zh-hant/%E5%91%A8%E6%98%93%E6%AD%A3%E7%BE%A9/02%E8%A8%9F",
+    "section": "02訟",
+    "quote": "窒謂窒塞也。皆惕，然後可以獲中吉。",
+    "revision": "2404945",
+    "part": "夹注",
+    "review": "电子录文摘录，待复校"
+  },
+  {
+    "id": 7,
+    "source": "https://zh.wikisource.org/zh-hant/%E5%91%A8%E6%98%93%E6%AD%A3%E7%BE%A9/02%E5%B8%AB",
+    "section": "02師",
+    "quote": "丈人，嚴莊之稱也。為師之正，丈人乃吉也。興役動眾無功，罪也，故吉乃無咎也。",
+    "revision": "2404943",
+    "part": "夹注",
+    "review": "电子录文摘录，待复校"
+  },
+  {
+    "id": 8,
+    "source": "https://zh.wikisource.org/zh-hant/%E5%91%A8%E6%98%93%E6%AD%A3%E7%BE%A9/02%E6%AF%94",
+    "section": "02比",
+    "quote": "上下無陽以分其民，五獨處尊，莫不歸之，上下應之，既親且安，安則不安者託焉，故不甯方所以來，「上下應」故也。夫無者求有，有者不求所與，危者求安，安者不求所保。火有其炎，寒者附之。故已苟安焉，則不甯方來矣。",
+    "revision": "2404944",
+    "part": "夹注",
+    "review": "电子录文摘录，待复校"
+  },
+  {
+    "id": 9,
+    "source": "https://zh.wikisource.org/zh-hant/%E5%91%A8%E6%98%93%E6%AD%A3%E7%BE%A9/02%E5%B0%8F%E7%95%9C",
+    "section": "02小畜",
+    "quote": "不能畜大，止健剛志，故行是以亨。",
+    "revision": "2404941",
+    "part": "夹注",
+    "review": "电子录文摘录，待复校"
+  },
+  {
+    "id": 10,
+    "source": "https://zh.wikisource.org/zh-hant/%E5%91%A8%E6%98%93%E6%AD%A3%E7%BE%A9/02%E5%B1%A5",
+    "section": "02履",
+    "quote": "凡「彖」者，言乎一卦之所以為主也，成卦之體在六三也。「履虎尾」者，言其危也。三為履主，以柔履剛，履危者也。「履虎尾」，有「不見咥」者，以其說而應乎乾也。乾，剛正之德者也。不以說行夫佞邪，而以說應乎《乾》，宜其「履虎尾」，不見咥而亨。",
+    "revision": "2404942",
+    "part": "夹注",
+    "review": "电子录文摘录，待复校"
+  },
+  {
+    "id": 11,
+    "source": "https://zh.wikisource.org/zh-hant/%E5%91%A8%E6%98%93%E6%AD%A3%E7%BE%A9/02%E6%B3%B0",
+    "section": "02泰",
+    "quote": "泰者，物大通之時也。上下大通，則物失其節，故財成而輔相，以左右民也。",
+    "revision": "2000742",
+    "part": "夹注",
+    "review": "电子录文摘录，待复校"
+  },
+  {
+    "id": 12,
+    "source": "https://zh.wikisource.org/zh-hant/%E5%91%A8%E6%98%93%E6%AD%A3%E7%BE%A9/02%E5%90%A6",
+    "section": "02否",
+    "quote": "居否之初，處順之始，為類之首者也。順非健也，何可以征？居否之時，動則入邪，三陰同道，皆不可進。故「茅茹」以類，貞而不諂，則「吉亨」。",
+    "revision": "2633973",
+    "part": "夹注",
+    "review": "电子录文摘录，待复校"
+  },
+  {
+    "id": 13,
+    "source": "https://zh.wikisource.org/zh-hant/%E5%91%A8%E6%98%93%E6%AD%A3%E7%BE%A9/02%E5%90%8C%E4%BA%BA",
+    "section": "02同人",
+    "quote": "所以乃能「同人於野，亨，利涉大川」，非二之所能也，是乾之所行，故特曰「同人曰」。",
+    "revision": "2000752",
+    "part": "夹注",
+    "review": "电子录文摘录，待复校"
+  },
+  {
+    "id": 14,
+    "source": "https://zh.wikisource.org/zh-hant/%E5%91%A8%E6%98%93%E6%AD%A3%E7%BE%A9/02%E5%A4%A7%E6%9C%89",
+    "section": "02大有",
+    "quote": "不大通，何由得「大有」乎？「大有」則必元亨矣。",
+    "revision": "2386341",
+    "part": "夹注",
+    "review": "电子录文摘录，待复校"
+  },
+  {
+    "id": 15,
+    "source": "https://zh.wikisource.org/zh-hant/%E5%91%A8%E6%98%93%E6%AD%A3%E7%BE%A9/02%E8%AC%99",
+    "section": "02謙",
+    "quote": "多者用謙以為裒，少者用謙以為益，隨物而與，施不失平也。",
+    "revision": "2000726",
+    "part": "夹注",
+    "review": "电子录文摘录，待复校"
+  },
+  {
+    "id": 16,
+    "source": "https://zh.wikisource.org/zh-hant/%E5%91%A8%E6%98%93%E6%AD%A3%E7%BE%A9/02%E8%B1%AB",
+    "section": "02豫",
+    "quote": "處豫之時，得位履中，安夫貞正，不求苟「豫」者也。順不苟從，豫不違中，是以上交不諂，下交不瀆。明禍福之所生，故不苟說；辯必然之理，故不改其操介如石焉。「不終日」明矣。",
+    "revision": "7904495",
+    "part": "夹注",
+    "review": "电子录文摘录，待复校"
+  },
+  {
+    "id": 17,
+    "source": "https://zh.wikisource.org/zh-hant/%E5%91%A8%E6%98%93%E6%AD%A3%E7%BE%A9/03%E9%9A%A8",
+    "section": "03隨",
+    "quote": "澤中有雷，「動說」之象也。物皆說隨，可以無為，不勞明鑒。故君子「向晦入宴息」也。",
+    "revision": "2000746",
+    "part": "夹注",
+    "review": "电子录文摘录，待复校"
+  },
+  {
+    "id": 18,
+    "source": "https://zh.wikisource.org/zh-hant/%E5%91%A8%E6%98%93%E6%AD%A3%E7%BE%A9/03%E8%A0%B1",
+    "section": "03蠱",
+    "quote": "上剛可以斷制，下柔可以施令。",
+    "revision": "2386435",
+    "part": "夹注",
+    "review": "电子录文摘录，待复校"
+  },
+  {
+    "id": 19,
+    "source": "https://zh.wikisource.org/zh-hant/%E5%91%A8%E6%98%93%E6%AD%A3%E7%BE%A9/03%E8%87%A8",
+    "section": "03臨",
+    "quote": "陽轉進長，陰道日消，君子日長，小人日憂，「大亨以正」之義。",
+    "revision": "2692101",
+    "part": "夹注",
+    "review": "电子录文摘录，待复校"
+  },
+  {
+    "id": 20,
+    "source": "https://zh.wikisource.org/zh-hant/%E5%91%A8%E6%98%93%E6%AD%A3%E7%BE%A9/03%E8%A7%80",
+    "section": "03觀",
+    "quote": "王道之可觀者，莫盛乎宗廟。宗廟之可觀者，莫盛於盥也。至薦簡略，不足復觀，故觀盥而不觀薦也。孔子曰：「禘自既灌而往者，吾不欲觀之矣。」盡夫觀盛，則「下觀而化」矣。故觀至盥則「有孚顒若」也。",
+    "revision": "2000708",
+    "part": "夹注",
+    "review": "电子录文摘录，待复校"
+  },
+  {
+    "id": 21,
+    "source": "https://zh.wikisource.org/zh-hant/%E5%91%A8%E6%98%93%E6%AD%A3%E7%BE%A9/03%E5%99%AC%E5%97%91",
+    "section": "03噬嗑",
+    "quote": "噬，齧也；嗑，合也。凡物之不親，由有間也。物之不齊，由有過也。有間與過，齧而合之，所以通也。刑克以通，獄之利也。",
+    "revision": "2404948",
+    "part": "夹注",
+    "review": "电子录文摘录，待复校"
+  },
+  {
+    "id": 22,
+    "source": "https://zh.wikisource.org/zh-hant/%E5%91%A8%E6%98%93%E6%AD%A3%E7%BE%A9/03%E8%B3%81",
+    "section": "03賁",
+    "quote": "剛柔交錯而成文焉，天之文也。",
+    "revision": "2404954",
+    "part": "夹注",
+    "review": "电子录文摘录，待复校"
+  },
+  {
+    "id": 23,
+    "source": "https://zh.wikisource.org/zh-hant/%E5%91%A8%E6%98%93%E6%AD%A3%E7%BE%A9/03%E5%89%9D",
+    "section": "03剝",
+    "quote": "「坤」順而「艮」止也。所以「順而止之」，不敢以剛止者，以觀其形象也。強亢激拂，觸忤以隕身，身既傾焉。功又不就，非君子之所尚也。",
+    "revision": "2404947",
+    "part": "夹注",
+    "review": "电子录文摘录，待复校"
+  },
+  {
+    "id": 24,
+    "source": "https://zh.wikisource.org/zh-hant/%E5%91%A8%E6%98%93%E6%AD%A3%E7%BE%A9/03%E5%BE%A9",
+    "section": "03復",
+    "quote": "入則為反，出則剛長，故「無疾」。疾猶病也。",
+    "revision": "2404952",
+    "part": "夹注",
+    "review": "电子录文摘录，待复校"
+  },
+  {
+    "id": 25,
+    "source": "https://zh.wikisource.org/zh-hant/%E5%91%A8%E6%98%93%E6%AD%A3%E7%BE%A9/03%E7%84%A1%E5%A6%84",
+    "section": "03無妄",
+    "quote": "剛自外來，而為主於內，動而愈健。「剛中而應」，威剛方正，私慾不行，何可以妄？使有妄之道滅，無妄之道成，非大亨利貞而何？剛自外來，而為主於內，則柔邪之道消矣。動而愈健，則剛直之道通矣。「剛中而應」，則齊明之德著矣。故「大亨以正」也。天之教命，何可犯乎？何可妄乎？是以匪正則有眚，而「不利有攸往」也。",
+    "revision": "2625764",
+    "part": "夹注",
+    "review": "电子录文摘录，待复校"
+  },
+  {
+    "id": 26,
+    "source": "https://zh.wikisource.org/zh-hant/%E5%91%A8%E6%98%93%E6%AD%A3%E7%BE%A9/03%E5%A4%A7%E7%95%9C",
+    "section": "03大畜",
+    "quote": "凡物既厭而退者，弱也；既榮而隕者，薄也。夫能「輝光日新其德」者，唯「剛健篤實」也。",
+    "revision": "2404950",
+    "part": "夹注",
+    "review": "电子录文摘录，待复校"
+  },
+  {
+    "id": 27,
+    "source": "https://zh.wikisource.org/zh-hant/%E5%91%A8%E6%98%93%E6%AD%A3%E7%BE%A9/03%E9%A0%A4",
+    "section": "03頤",
+    "quote": "「朵頤」者，嚼也。以陽處下而為動始，不能令物由己養，動而求養者也。夫安身莫若不競，修己莫若自保。守道則福至，求祿則辱來。居養賢之世，不能貞其所履以全其德，而舍其靈龜之明兆，羨我朵頤而躁求，離其致養之至道，闚我寵祿而競進，凶莫甚焉。",
+    "revision": "2692196",
+    "part": "夹注",
+    "review": "电子录文摘录，待复校"
+  },
+  {
+    "id": 28,
+    "source": "https://zh.wikisource.org/zh-hant/%E5%91%A8%E6%98%93%E6%AD%A3%E7%BE%A9/03%E5%A4%A7%E9%81%8E",
+    "section": "03大過",
+    "quote": "初為本，而上為末也。",
+    "revision": "2692227",
+    "part": "夹注",
+    "review": "电子录文摘录，待复校"
+  },
+  {
+    "id": 29,
+    "source": "https://zh.wikisource.org/zh-hant/%E5%91%A8%E6%98%93%E6%AD%A3%E7%BE%A9/03%E5%9D%8E",
+    "section": "03坎",
+    "quote": "「坎」，險陷之名也。「習」謂便習之。",
+    "revision": "2404949",
+    "part": "夹注",
+    "review": "电子录文摘录，待复校"
+  },
+  {
+    "id": 30,
+    "source": "https://zh.wikisource.org/zh-hant/%E5%91%A8%E6%98%93%E6%AD%A3%E7%BE%A9/03%E9%9B%A2",
+    "section": "03離",
+    "quote": "離之為卦，以柔為正，故必貞而後乃亨，故曰「利貞亨」也。",
+    "revision": "2692302",
+    "part": "夹注",
+    "review": "电子录文摘录，待复校"
+  },
+  {
+    "id": 31,
+    "source": "https://zh.wikisource.org/zh-hant/%E5%91%A8%E6%98%93%E6%AD%A3%E7%BE%A9/04%E5%92%B8",
+    "section": "04咸",
+    "quote": "二氣相與，乃「化生」也。",
+    "revision": "2404957",
+    "part": "夹注",
+    "review": "电子录文摘录，待复校"
+  },
+  {
+    "id": 32,
+    "source": "https://zh.wikisource.org/zh-hant/%E5%91%A8%E6%98%93%E6%AD%A3%E7%BE%A9/04%E6%81%92",
+    "section": "04恒",
+    "quote": "恆而亨，以濟三事也。恆之為道，亨乃「無咎」也。恆通無咎，乃利正也。",
+    "revision": "2404960",
+    "part": "夹注",
+    "review": "电子录文摘录，待复校"
+  },
+  {
+    "id": 33,
+    "source": "https://zh.wikisource.org/zh-hant/%E5%91%A8%E6%98%93%E6%AD%A3%E7%BE%A9/04%E9%81%AF",
+    "section": "04遯",
+    "quote": "遯之為義，遯乃通也。",
+    "revision": "2404968",
+    "part": "夹注",
+    "review": "电子录文摘录，待复校"
+  },
+  {
+    "id": 34,
+    "source": "https://zh.wikisource.org/zh-hant/%E5%91%A8%E6%98%93%E6%AD%A3%E7%BE%A9/04%E5%A4%A7%E5%A3%AF",
+    "section": "04大壯",
+    "quote": "大者謂陽爻，小道將滅，大者獲正，故「利貞」也。",
+    "revision": "2404958",
+    "part": "夹注",
+    "review": "电子录文摘录，待复校"
+  },
+  {
+    "id": 35,
+    "source": "https://zh.wikisource.org/zh-hant/%E5%91%A8%E6%98%93%E6%AD%A3%E7%BE%A9/04%E6%99%89",
+    "section": "04晉",
+    "quote": "凡言「上行」者，所以在貴也。",
+    "revision": "2766694",
+    "part": "夹注",
+    "review": "电子录文摘录，待复校"
+  },
+  {
+    "id": 36,
+    "source": "https://zh.wikisource.org/zh-hant/%E5%91%A8%E6%98%93%E6%AD%A3%E7%BE%A9/04%E6%98%8E%E5%A4%B7",
+    "section": "04明夷",
+    "quote": "蒞眾顯明，蔽偽百姓者也。故以蒙養正，以「明夷」蒞眾。",
+    "revision": "2772387",
+    "part": "夹注",
+    "review": "电子录文摘录，待复校"
+  },
+  {
+    "id": 37,
+    "source": "https://zh.wikisource.org/zh-hant/%E5%91%A8%E6%98%93%E6%AD%A3%E7%BE%A9/04%E5%AE%B6%E4%BA%BA",
+    "section": "04家人",
+    "quote": "家人之義，各自脩一家之道，不能知家外他人之事也。統而論之，非元亨利君子之貞，故「利女貞」。其正在家內而巳。",
+    "revision": "2404959",
+    "part": "夹注",
+    "review": "电子录文摘录，待复校"
+  },
+  {
+    "id": 38,
+    "source": "https://zh.wikisource.org/zh-hant/%E5%91%A8%E6%98%93%E6%AD%A3%E7%BE%A9/04%E7%9D%BD",
+    "section": "04睽",
+    "quote": "事皆相違，害之道也，何由得小事吉？以有此三德也。",
+    "revision": "2832235",
+    "part": "夹注",
+    "review": "电子录文摘录，待复校"
+  },
+  {
+    "id": 39,
+    "source": "https://zh.wikisource.org/zh-hant/%E5%91%A8%E6%98%93%E6%AD%A3%E7%BE%A9/04%E8%B9%87",
+    "section": "04蹇",
+    "quote": "西南，地也，東北，山也。以難之平則難解，以難之山則道窮。",
+    "revision": "2404967",
+    "part": "夹注",
+    "review": "电子录文摘录，待复校"
+  },
+  {
+    "id": 40,
+    "source": "https://zh.wikisource.org/zh-hant/%E5%91%A8%E6%98%93%E6%AD%A3%E7%BE%A9/04%E8%A7%A3",
+    "section": "04解",
+    "quote": "西南，眾也。解難濟險，利施於眾。遇難不困於東北，故不言不利東北也。",
+    "revision": "2404966",
+    "part": "夹注",
+    "review": "电子录文摘录，待复校"
+  },
+  {
+    "id": 41,
+    "source": "https://zh.wikisource.org/zh-hant/%E5%91%A8%E6%98%93%E6%AD%A3%E7%BE%A9/04%E6%90%8D",
+    "section": "04損",
+    "quote": "艮為陽，兌為陰。凡陰順於陽者也。陽止於上，陰說而順，損下益上，上行之義也。",
+    "revision": "2404961",
+    "part": "夹注",
+    "review": "电子录文摘录，待复校"
+  },
+  {
+    "id": 42,
+    "source": "https://zh.wikisource.org/zh-hant/%E5%91%A8%E6%98%93%E6%AD%A3%E7%BE%A9/04%E7%9B%8A",
+    "section": "04益",
+    "quote": "震，陽也。巽，陰也。巽非違震者也。處上而巽，不違於下，「損上益下」之謂也。",
+    "revision": "2404964",
+    "part": "夹注",
+    "review": "电子录文摘录，待复校"
+  },
+  {
+    "id": 43,
+    "source": "https://zh.wikisource.org/zh-hant/%E5%91%A8%E6%98%93%E6%AD%A3%E7%BE%A9/05%E5%A4%AC",
+    "section": "05夬",
+    "quote": "夬與剝反者也。剝以柔變剛，至於剛幾盡。夬以剛決柔，如剝之消剛。剛隕則君子道消，柔消則小人道隕。君子道消，則剛正之德不可得直道而用，刑罰之威不可得坦然而行。「揚於王庭」，其道公也。",
+    "revision": "2608165",
+    "part": "夹注",
+    "review": "电子录文摘录，待复校"
+  },
+  {
+    "id": 44,
+    "source": "https://zh.wikisource.org/zh-hant/%E5%91%A8%E6%98%93%E6%AD%A3%E7%BE%A9/05%E5%A7%A4",
+    "section": "05姤",
+    "quote": "施之於人，即女遇男也。一女而遇五男，為壯至甚，故不可取也。",
+    "revision": "2404972",
+    "part": "夹注",
+    "review": "电子录文摘录，待复校"
+  },
+  {
+    "id": 45,
+    "source": "https://zh.wikisource.org/zh-hant/%E5%91%A8%E6%98%93%E6%AD%A3%E7%BE%A9/05%E8%90%83",
+    "section": "05萃",
+    "quote": "假，至也，王以聚至有廟也。",
+    "revision": "2404976",
+    "part": "夹注",
+    "review": "电子录文摘录，待复校"
+  },
+  {
+    "id": 46,
+    "source": "https://zh.wikisource.org/zh-hant/%E5%91%A8%E6%98%93%E6%AD%A3%E7%BE%A9/05%E5%8D%87",
+    "section": "05升",
+    "quote": "巽順可以升，陽爻不當尊位，無嚴剛之正，則未免於憂，故用見大人，乃「勿恤」也。",
+    "revision": "2405458",
+    "part": "夹注",
+    "review": "电子录文摘录，待复校"
+  },
+  {
+    "id": 47,
+    "source": "https://zh.wikisource.org/zh-hant/%E5%91%A8%E6%98%93%E6%AD%A3%E7%BE%A9/05%E5%9B%B0",
+    "section": "05困",
+    "quote": "困必通也。處窮而不能自通者，小人也。",
+    "revision": "2407153",
+    "part": "夹注",
+    "review": "电子录文摘录，待复校"
+  },
+  {
+    "id": 48,
+    "source": "https://zh.wikisource.org/zh-hant/%E5%91%A8%E6%98%93%E6%AD%A3%E7%BE%A9/05%E4%BA%95",
+    "section": "05井",
+    "quote": "井，以不變為德者也。",
+    "revision": "2407709",
+    "part": "夹注",
+    "review": "电子录文摘录，待复校"
+  },
+  {
+    "id": 49,
+    "source": "https://zh.wikisource.org/zh-hant/%E5%91%A8%E6%98%93%E6%AD%A3%E7%BE%A9/05%E9%9D%A9",
+    "section": "05革",
+    "quote": "夫民可與習常，難與適變；可與樂成，難與慮始。故革之為道，即日不孚，「巳日乃孚」也。孚，然後乃得「元亨利貞，悔亡」也。巳日而不孚，革不當也。悔吝之所生，生乎變動者也。革而當，其悔乃亡也。",
+    "revision": "2407710",
+    "part": "夹注",
+    "review": "电子录文摘录，待复校"
+  },
+  {
+    "id": 50,
+    "source": "https://zh.wikisource.org/zh-hant/%E5%91%A8%E6%98%93%E6%AD%A3%E7%BE%A9/05%E9%BC%8E",
+    "section": "05鼎",
+    "quote": "革去故而鼎取新，取新而當其人，易故而法制齊明，吉然後乃亨，故先「元吉」而後「亨」也。鼎者，成變之卦也。革既變矣，則制器立法以成之焉。變而無制，亂可待也。法制應時，然後乃吉；賢愚有別，尊卑有序，然後乃亨，故先「元吉」而後乃「亨」。",
+    "revision": "2608820",
+    "part": "夹注",
+    "review": "电子录文摘录，待复校"
+  },
+  {
+    "id": 51,
+    "source": "https://zh.wikisource.org/zh-hant/%E5%91%A8%E6%98%93%E6%AD%A3%E7%BE%A9/05%E9%9C%87",
+    "section": "05震",
+    "quote": "震之為義，威至而後乃懼也，故曰「震來虩虩」，恐懼之貌也。震者，驚駭怠惰以肅解慢者也，故「震來虩虩，恐致福也。笑言啞啞，後有則也」。",
+    "revision": "2404977",
+    "part": "夹注",
+    "review": "电子录文摘录，待复校"
+  },
+  {
+    "id": 52,
+    "source": "https://zh.wikisource.org/zh-hant/%E5%91%A8%E6%98%93%E6%AD%A3%E7%BE%A9/05%E8%89%AE",
+    "section": "05艮",
+    "quote": "所止在後，故不得其身也。",
+    "revision": "2409039",
+    "part": "夹注",
+    "review": "电子录文摘录，待复校"
+  },
+  {
+    "id": 53,
+    "source": "https://zh.wikisource.org/zh-hant/%E5%91%A8%E6%98%93%E6%AD%A3%E7%BE%A9/05%E6%BC%B8",
+    "section": "05漸",
+    "quote": "漸者，漸進之卦也。「止而巽」，以斯適進，漸進者也。以止巽為進，故「女歸吉」也。進而用正，故「利貞」也。",
+    "revision": "2665440",
+    "part": "夹注",
+    "review": "电子录文摘录，待复校"
+  },
+  {
+    "id": 54,
+    "source": "https://zh.wikisource.org/zh-hant/%E5%91%A8%E6%98%93%E6%AD%A3%E7%BE%A9/05%E6%AD%B8%E5%A6%B9",
+    "section": "05歸妹",
+    "quote": "妹者，少女之稱也。兌為少陰，震為長陽，少陰而乘長陽，說以動，嫁妹之象也。",
+    "revision": "2404973",
+    "part": "夹注",
+    "review": "电子录文摘录，待复校"
+  },
+  {
+    "id": 55,
+    "source": "https://zh.wikisource.org/zh-hant/%E5%91%A8%E6%98%93%E6%AD%A3%E7%BE%A9/06%E8%B1%90",
+    "section": "06豐",
+    "quote": "大而亨者，王之所至。",
+    "revision": "2608391",
+    "part": "夹注",
+    "review": "电子录文摘录，待复校"
+  },
+  {
+    "id": 56,
+    "source": "https://zh.wikisource.org/zh-hant/%E5%91%A8%E6%98%93%E6%AD%A3%E7%BE%A9/06%E6%97%85",
+    "section": "06旅",
+    "quote": "不足全夫貞吉之道，唯足以為旅之貞吉，故特重曰「旅，貞吉」也。",
+    "revision": "2404984",
+    "part": "夹注",
+    "review": "电子录文摘录，待复校"
+  },
+  {
+    "id": 57,
+    "source": "https://zh.wikisource.org/zh-hant/%E5%91%A8%E6%98%93%E6%AD%A3%E7%BE%A9/06%E5%B7%BD",
+    "section": "06巽",
+    "quote": "全以巽為德，是以小亨也。上下皆巽，不違其令，命乃行也。故申命行事之時，上下不可以不巽也。",
+    "revision": "2635592",
+    "part": "夹注",
+    "review": "电子录文摘录，待复校"
+  },
+  {
+    "id": 58,
+    "source": "https://zh.wikisource.org/zh-hant/%E5%91%A8%E6%98%93%E6%AD%A3%E7%BE%A9/06%E5%85%8C",
+    "section": "06兌",
+    "quote": "說而違剛則諂，剛而違說則暴。剛中而柔外，所以說以利貞也。剛中，故利貞，柔外，故說亨。",
+    "revision": "2412226",
+    "part": "夹注",
+    "review": "电子录文摘录，待复校"
+  },
+  {
+    "id": 59,
+    "source": "https://zh.wikisource.org/zh-hant/%E5%91%A8%E6%98%93%E6%AD%A3%E7%BE%A9/06%E6%B8%99",
+    "section": "06渙",
+    "quote": "二以剛來居內，而不窮於險。四以柔得位乎外，而與上同。內剛而無險困之難，外順而無違逆之乖，是以亨，利涉大川，利貞也。凡剛得暢而無忌回之累，柔履正而同志乎剛，則皆亨，利涉大川，利貞也。",
+    "revision": "2404987",
+    "part": "夹注",
+    "review": "电子录文摘录，待复校"
+  },
+  {
+    "id": 60,
+    "source": "https://zh.wikisource.org/zh-hant/%E5%91%A8%E6%98%93%E6%AD%A3%E7%BE%A9/06%E7%AF%80",
+    "section": "06節",
+    "quote": "坎陽而兌陰也。陽上而陰下，剛柔分也。剛柔分而不亂，剛得中而為制主，節之義也。節之大者，莫若剛柔分，男女別也。",
+    "revision": "2404988",
+    "part": "夹注",
+    "review": "电子录文摘录，待复校"
+  },
+  {
+    "id": 61,
+    "source": "https://zh.wikisource.org/zh-hant/%E5%91%A8%E6%98%93%E6%AD%A3%E7%BE%A9/06%E4%B8%AD%E5%AD%9A",
+    "section": "06中孚",
+    "quote": "有上四德，然後乃孚。",
+    "revision": "2620549",
+    "part": "夹注",
+    "review": "电子录文摘录，待复校"
+  },
+  {
+    "id": 62,
+    "source": "https://zh.wikisource.org/zh-hant/%E5%91%A8%E6%98%93%E6%AD%A3%E7%BE%A9/06%E5%B0%8F%E9%81%8E",
+    "section": "06小過",
+    "quote": "飛鳥遺其音聲，哀以求處，上愈無所適，下則得安。愈上則愈窮，莫若飛鳥也。",
+    "revision": "2644981",
+    "part": "夹注",
+    "review": "电子录文摘录，待复校"
+  },
+  {
+    "id": 63,
+    "source": "https://zh.wikisource.org/zh-hant/%E5%91%A8%E6%98%93%E6%AD%A3%E7%BE%A9/06%E6%97%A2%E6%BF%9F",
+    "section": "06既濟",
+    "quote": "既濟者，以皆濟為義者也。小者不遺，乃為皆濟，故舉小者，以明既濟也。",
+    "revision": "2404985",
+    "part": "夹注",
+    "review": "电子录文摘录，待复校"
+  },
+  {
+    "id": 64,
+    "source": "https://zh.wikisource.org/zh-hant/%E5%91%A8%E6%98%93%E6%AD%A3%E7%BE%A9/06%E6%9C%AA%E6%BF%9F",
+    "section": "06未濟",
+    "quote": "以柔處中，不違剛也。能納剛健，故得亨也。",
+    "revision": "2414136",
+    "part": "夹注",
+    "review": "电子录文摘录，待复校"
+  }
+]
