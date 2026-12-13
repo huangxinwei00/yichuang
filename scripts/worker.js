@@ -39,17 +39,43 @@ self.addEventListener("fetch", (e) => {
     return;
   const req = e.request;
   const rel = req.url.slice(self.registration.scope.length);
-  const immutable = /^(_astro|fonts|images)\//.test(rel);
+  const immutable = /^(_astro|fonts|images|audio)\//.test(rel);
   e.respondWith(
     (async () => {
       const cache = await caches.open(current + "runtime");
       if (immutable) {
         const hit = await matchCurrent(req);
-        if (hit) return hit;
+        if (hit) {
+          const range = req.headers.get("Range")?.match(/^bytes=(\d+)-(\d*)$/);
+          if (range && rel.startsWith("audio/")) {
+            const buf = await hit.arrayBuffer(),
+              start = Number(range[1]),
+              end = Math.min(
+                buf.byteLength - 1,
+                range[2] ? Number(range[2]) : buf.byteLength - 1,
+              );
+            if (start > end)
+              return new Response(null, {
+                status: 416,
+                headers: { "Content-Range": "bytes */" + buf.byteLength },
+              });
+            return new Response(buf.slice(start, end + 1), {
+              status: 206,
+              headers: {
+                "Content-Type": "audio/wav",
+                "Accept-Ranges": "bytes",
+                "Content-Range": `bytes ${start}-${end}/${buf.byteLength}`,
+                "Content-Length": String(end - start + 1),
+              },
+            });
+          }
+          return hit;
+        }
       }
       try {
         const response = await fetch(req);
-        if (response.ok) await cache.put(req, response.clone()).catch(() => {});
+        if (response.status === 200 && req.cache !== "reload")
+          await cache.put(req, response.clone()).catch(() => {});
         return response;
       } catch {
         const hit = await matchCurrent(req);

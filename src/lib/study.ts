@@ -1,3 +1,4 @@
+import { profile } from "./personal";
 import type { Context, Book } from "./tools";
 const encoder = new TextEncoder();
 const encode = (b: ArrayBuffer) => Array.from(new Uint8Array(b));
@@ -34,6 +35,54 @@ export async function protect(text: string, pass: string) {
     ),
   });
 }
+function validRecord(key: string, value: unknown) {
+  const [type, ...rest] = key.split(":"),
+    id = rest.join(":");
+  const day = typeof value === "number" && Number.isSafeInteger(value);
+  if (!id || id.length > 500) return false;
+  if (
+    ["read", "review", "wrong", "interval", "note", "fav"].includes(type) &&
+    !/^(?:[1-9]|[1-5]\d|6[0-4])$/.test(id)
+  )
+    return false;
+  switch (type) {
+    case "daily":
+    case "journal":
+      return /^\d+$/.test(id) && typeof value === "string";
+    case "test":
+      return /^\d+$/.test(id) && day && value >= 0 && value <= 8;
+    case "pref":
+      return (
+        typeof value === "string" &&
+        value.length < 500 &&
+        (!["width", "bodyfont", "leading"].includes(id) ||
+          /^(720px|820px|980px|system-ui|Kai|SimSun|sans-serif|1\.7|2|2\.4)$/.test(
+            value,
+          ))
+      );
+    case "fav":
+      return typeof value === "boolean";
+    case "note":
+    case "vocab":
+      return typeof value === "string";
+    case "mark": {
+      if (typeof value !== "string") return false;
+      const meta = JSON.parse(value.split("\n")[0]);
+      return (
+        [0, 1, 2].includes(meta.color) &&
+        Array.isArray(meta.parts) &&
+        meta.parts.every(
+          (part: unknown) =>
+            Array.isArray(part) &&
+            part.length === 3 &&
+            part.every(Number.isSafeInteger),
+        )
+      );
+    }
+    default:
+      return day;
+  }
+}
 export async function restore(s: string, pass: string) {
   let data = JSON.parse(s);
   if (data.v !== 1) throw Error();
@@ -52,15 +101,17 @@ export async function restore(s: string, pass: string) {
   if (
     data.v !== 1 ||
     !Array.isArray(data.rows) ||
+    new Set(data.rows.map((p: unknown[]) => p?.[0])).size !==
+      data.rows.length ||
     !data.rows.every(
       (p: unknown[]) =>
         Array.isArray(p) &&
         p.length === 2 &&
         typeof p[0] === "string" &&
-        /^(fav|read|journal|word|note|test|wrong|review|daily):.+$/.test(
+        /^(fav|read|journal|word|note|test|wrong|review|daily|chapter|lesson|mark|streak|interval|vocab|pref):.+$/.test(
           p[0],
         ) &&
-        ["string", "number", "boolean"].includes(typeof p[1]),
+        validRecord(p[0], p[1]),
     )
   )
     throw Error();
@@ -159,7 +210,7 @@ export async function study(
       '"/><div class="row">' +
       btn("backup", t("导出备份", "匯出備份")) +
       btn("md", t("导出 Markdown 笔记", "匯出 Markdown 筆記")) +
-      '</div><hr><input type="file" id="file" accept=".json"/><label><input type="checkbox" id="replace"/>' +
+      '</div><hr><input type="file" aria-label="JSON" id="file" accept=".json"/><label><input type="checkbox" id="replace"/>' +
       t("替换现有记录", "替換現有記錄") +
       '</label><div class="row">' +
       btn("load", t("导入", "匯入")) +
@@ -184,13 +235,27 @@ export async function study(
       if (k === "motion") document.documentElement.dataset.motion = v;
       else document.documentElement.style.setProperty("--" + k, v);
     });
+  await profile(ctx, rows);
   for (const [key, value] of rows) {
     const sep = key.indexOf(":");
     const k = key.slice(0, sep),
       i = key.slice(sep + 1);
-    if (k === "read") continue;
+    if (
+      [
+        "read",
+        "chapter",
+        "lesson",
+        "interval",
+        "streak",
+        "vocab",
+        "pref",
+      ].includes(k)
+    )
+      continue;
     const a = document.createElement("section");
     a.className = "panel";
+    a.dataset.kind = k;
+    a.dataset.when = i;
     const g =
         k === "word" || k === "journal" || k === "daily" || k === "test"
           ? undefined
@@ -200,6 +265,7 @@ export async function study(
     head.textContent =
       (
         {
+          mark: t("划线", "劃線"),
           fav: "★ ",
           note: t("笔记", "筆記"),
           journal: t("日记", "日記"),
@@ -215,10 +281,20 @@ export async function study(
         ? i
         : g?.name ||
           new Date(+i * (k === "journal" ? 1 : 86400000)).toLocaleDateString());
+    if (k === "mark") {
+      const [page, lang] = i.split("#");
+      if (/^(gua|yizhuan)\/[\w-]+\/$/.test(page))
+        head.href = ctx.root + (lang === "zh-Hant" ? "hant/" : "") + page;
+      head.textContent = t("划线 · ", "劃線 · ") + page;
+      const desc = document.createElement("p");
+      desc.textContent = String(value).split("\n").slice(1).join("\n");
+      a.append(desc);
+    }
     if (g) head.href = base + g.url;
     a.append(head);
     if (["note", "daily", "journal"].includes(k)) {
       const p = document.createElement("textarea");
+      p.ariaLabel = head.textContent;
       p.value = String(value);
       p.rows = 4;
       p.onchange = () => ctx.set(key, p.value);
@@ -232,25 +308,42 @@ export async function study(
     remove.onclick = async () => {
       if (confirm(t("删除这条记录？", "刪除這條記錄？"))) {
         await del(key);
+        if (k === "review") await del("interval:" + i);
         a.remove();
       }
     };
     a.append(remove);
     $("records").append(a);
   }
+  for (const id of ["kind", "dateFilter", "categoryFilter"])
+    choose(id, () => $("findnote").dispatchEvent(new Event("input")));
   choose("findnote", (v) => {
     const q = v.toLowerCase().trim();
     ctx
       .all("#records section")
       .forEach(
         (e) =>
-          (e.hidden = !(
-            (e.innerText || "") +
-            " " +
-            (e.querySelector("textarea")?.value || "")
-          )
-            .toLowerCase()
-            .includes(q)),
+          (e.hidden =
+            (!!$<HTMLInputElement>("kind").value &&
+              e.dataset.kind !== $<HTMLInputElement>("kind").value) ||
+            (!!$<HTMLInputElement>("dateFilter").value &&
+              (e.dataset.kind !== "journal" ||
+                new Date(+e.dataset.when!).toLocaleDateString("sv-SE") !==
+                  $<HTMLInputElement>("dateFilter").value)) ||
+            (!!$<HTMLInputElement>("categoryFilter").value &&
+              (e.dataset.kind !== "journal" ||
+                !e
+                  .querySelector("textarea")
+                  ?.value.includes(
+                    $<HTMLInputElement>("categoryFilter").value,
+                  ))) ||
+            !(
+              (e.innerText || "") +
+              " " +
+              (e.querySelector("textarea")?.value || "")
+            )
+              .toLowerCase()
+              .includes(q)),
       );
   });
   function download(text: string, name: string) {
@@ -261,26 +354,56 @@ export async function study(
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
   const pass = () => $<HTMLInputElement>("pass").value;
+  const preferences = [
+    "width",
+    "bodyfont",
+    "leading",
+    "theme",
+    "mode",
+    "size",
+    "rate",
+    "motion",
+    "volume",
+    "voice",
+    "recitePlan",
+  ];
   click("backup", async () => {
-    const text = JSON.stringify({ v: 1, rows: await entries() });
+    const text = JSON.stringify({
+      v: 1,
+      rows: [
+        ...(await entries()),
+        ...preferences
+          .filter((k) => localStorage[k] != null)
+          .map((k) => ["pref:" + k, localStorage[k]]),
+      ],
+    });
+
     download(pass() ? await protect(text, pass()) : text, "guanxiang.json");
+    localStorage.lastBackup = String(ctx.day);
   });
   click("md", async () => {
     const allEntries = await entries<string, string>();
     const sections = allEntries
-      .filter(([k]) => /^(note|journal|daily):/.test(k))
+      .filter(([k]) => /^(note|journal|daily|mark):/.test(k))
       .map(([k, v]) => {
         const sep = k.indexOf(":");
         const type = k.slice(0, sep),
           id = k.slice(sep + 1);
         const heading =
-          type === "note"
-            ? t("笔记 · ", "筆記 · ") + (book[+id - 1]?.name || id)
-            : type === "journal"
-              ? t("日记 · ", "日記 · ") + new Date(+id).toLocaleString()
-              : t("感悟 · ", "感悟 · ") +
-                new Date(+id * 86400000).toLocaleDateString();
-        return "## " + heading + "\n\n" + v;
+          type === "mark"
+            ? t("划线", "劃線") + " · " + id.split("#")[0]
+            : type === "note"
+              ? t("笔记 · ", "筆記 · ") + (book[+id - 1]?.name || id)
+              : type === "journal"
+                ? t("日记 · ", "日記 · ") + new Date(+id).toLocaleString()
+                : t("感悟 · ", "感悟 · ") +
+                  new Date(+id * 86400000).toLocaleDateString();
+        return (
+          "## " +
+          heading +
+          "\n\n" +
+          (type === "mark" ? v.split("\n").slice(1).join("\n") : v)
+        );
       });
     if (!sections.length) {
       $("msg").textContent = t(
@@ -309,11 +432,24 @@ export async function study(
       )
         return;
       const previous = await entries();
+      const previousPrefs = preferences.map(
+        (k) => [k, localStorage.getItem(k)] as const,
+      );
       try {
         if (replace) await ctx.clear();
-        await ctx.setMany(data);
+        await ctx.setMany(
+          data.filter(([k]: [string]) => !k.startsWith("pref:")),
+        );
+        if (replace) for (const k of preferences) localStorage.removeItem(k);
+        for (const [k, v] of data)
+          if (k.startsWith("pref:") && preferences.includes(k.slice(5)))
+            localStorage.setItem(k.slice(5), String(v));
       } catch (e) {
+        await ctx.clear();
         await ctx.setMany(previous);
+        for (const [k, v] of previousPrefs)
+          if (v === null) localStorage.removeItem(k);
+          else localStorage.setItem(k, v);
         throw e;
       }
       location.reload();

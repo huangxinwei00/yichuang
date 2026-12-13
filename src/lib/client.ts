@@ -18,6 +18,14 @@ const day = Math.floor(
   (Date.now() - new Date().getTimezoneOffset() * 60000) / 86400000,
 );
 const t = (a: string, b: string) => (hant ? b : a);
+// Request the extended classical character set only on reading pages.
+if ($("reader") || $("wingText") || localStorage.bodyfont === "Kai") {
+  const extended = new FontFace("KaiText", `url("${root}fonts/book.woff2")`, {
+    display: "swap",
+  });
+  document.fonts.add(extended);
+  doc.style.setProperty("--serif", "Kai, KaiText, STKaiti, KaiTi, serif");
+}
 click("menu", () => {
   $("menu").setAttribute(
     "aria-expanded",
@@ -40,7 +48,8 @@ $("language").addEventListener("click", () => {
   el.href = u.href;
   sessionStorage.position = String(scrollY);
 });
-if (sessionStorage.position) {
+const posFromLanguage = sessionStorage.position;
+if (posFromLanguage) {
   const pos = +sessionStorage.position;
   delete sessionStorage.position;
   onReady(() => scrollTo(0, pos));
@@ -87,6 +96,7 @@ if (reader) {
   const id = reader.dataset.id!,
     mode = $<HTMLSelectElement>("mode");
   localStorage.last = route;
+  set("streak:" + day, day);
   set("read:" + id, day);
   mode.value = localStorage.mode || mode.options[0].value;
   if (!mode.value) mode.value = mode.options[0].value;
@@ -152,7 +162,7 @@ if (reader) {
       .some((n) => (n as PerformanceNavigationTiming).type === "back_forward")
   ) {
     const pos = +localStorage["position:" + id];
-    if (pos) onReady(() => scrollTo(0, pos));
+    if (pos && !posFromLanguage) onReady(() => scrollTo(0, pos));
   }
   click("speech", () =>
     speak(
@@ -163,6 +173,31 @@ if (reader) {
     ),
   );
 }
+if ($("wingText")) {
+  const mode = $<HTMLSelectElement>("wingMode");
+  mode.value = localStorage.mode || "0";
+  $("wingText").parentElement!.dataset.mode = mode.value;
+  choose("wingMode", (v) => {
+    localStorage.mode = v;
+    $("wingText").parentElement!.dataset.mode = v;
+  });
+  click("speech", () =>
+    speak(
+      all("#wingText p")
+        .filter((x) => x.offsetWidth)
+        .map((x) => x.textContent)
+        .join("。"),
+    ),
+  );
+  const position = "position:" + route;
+  if (!posFromLanguage && !location.hash && Number(localStorage[position]))
+    onReady(() => scrollTo(0, Number(localStorage[position])));
+  addEventListener("scroll", () => (localStorage[position] = scrollY), {
+    passive: true,
+  });
+  set("streak:" + day, day);
+  set("chapter:" + route, day);
+}
 function speak(text: string) {
   if (!("speechSynthesis" in window))
     return alert(t("浏览器暂不支持朗读", "瀏覽器暫不支援朗讀"));
@@ -171,13 +206,25 @@ function speak(text: string) {
     return;
   }
   const voices = speechSynthesis.getVoices();
-  if (voices.length && !voices.some((v) => /^(zh|cmn|yue)/i.test(v.lang)))
+  if (!voices.some((v) => /^(zh|cmn|yue)/i.test(v.lang)))
     return alert(t("设备没有中文语音", "裝置沒有中文語音"));
+  const music = $<HTMLAudioElement>("ambient"),
+    playing = music && !music.paused;
+  if (playing) music.pause();
+  const resume = () => {
+    if (playing && music.hasAttribute("src")) void music.play().catch(() => {});
+  };
   text
     .split(/[。\n]/)
     .filter(Boolean)
-    .forEach((p) => {
+    .forEach((p, i, parts) => {
       const u = new SpeechSynthesisUtterance(p);
+      u.rate = Number(localStorage.rate) || 1;
+      u.voice = voices.find((x) => x.voiceURI === localStorage.voice) || null;
+      if (i === parts.length - 1) {
+        u.onend = resume;
+        u.onerror = resume;
+      }
       u.lang = hant ? "zh-TW" : "zh-CN";
       speechSynthesis.speak(u);
     });
@@ -199,9 +246,9 @@ if ($("filter")) {
             "行看上卦，列看下卦。順序為乾兌離震巽坎艮坤。",
           )
         : v === "3"
-          ? t("展示已有主题插画的八卦。", "展示已有主題插畫的八卦。")
+          ? t("六十四卦主题画廊。", "六十四卦主題畫廊。")
           : "";
-    list.forEach((x, i) => (x.hidden = v === "3" && i >= 8));
+    list.forEach((x) => (x.hidden = false));
   };
   all("[data-view]").forEach(
     (el) =>
@@ -253,3 +300,21 @@ if ($("interactive"))
       setMany,
     }),
   );
+
+all("[data-say]").forEach((n) => (n.onclick = () => speak(n.dataset.say!)));
+if ($("completeLesson")) {
+  const k = "lesson:" + $("completeLesson").dataset.lesson;
+  const done = () =>
+    ($("completeLesson").textContent = "✓ " + t("已学完", "已學完"));
+  get(k).then((v) => {
+    if (v) done();
+  });
+  click("completeLesson", async () => {
+    await set("streak:" + day, day);
+    await set(k, day);
+    done();
+  });
+}
+if (reader || $("wingText"))
+  import("./annotate").then((m) => m.attach(route, hant, day));
+if ($("filter")) import("./search").then((m) => m.enhance(base, hant));

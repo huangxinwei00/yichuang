@@ -1,15 +1,18 @@
 ---
 const { name, alt, hero = false } = Astro.props;
+const square=/^(58b|59[ab]?|6[0-3][ab]?|64a?)$/.test(name);
+const late=square||['56b','57','57b','58','58a','64b'].includes(name);
+const width=square?502:late?1080:1774;
 const file = import.meta.env.BASE_URL.replace(/\/?$/, "/") + "images/" + name;
 ---
 
 <img
   src={file + ".webp"}
-  srcset={file + "-sm.webp 640w, " + file + ".webp 1774w"}
-  sizes={hero ? "100vw" : "(max-width:700px) 100vw, 850px"}
+  srcset={file + "-sm.webp "+(late?420:640)+"w, " + file + ".webp "+width+"w"}
+  sizes={hero ? "(max-width:600px) 270px, 100vw" : "(max-width:700px) 260px, 650px"}
   loading={hero ? "eager" : "lazy"}
   fetchpriority={hero ? "high" : "auto"}
-  width="1774"
-  height="887"
+  width={width}
+  height={square?502:late?720:887}
   alt={alt}
 />

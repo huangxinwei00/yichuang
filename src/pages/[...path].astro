@@ -1,5 +1,12 @@
 ---
 import { book, routes, sections, chapters, keep } from "../lib/book";
+import { translation } from '../lib/wings';
+import Library from "../components/Library.astro";
+import {library} from "../lib/library";
+import {convert} from "../lib/book";
+import {terms as glossaryTerms} from "../lib/library";
+import {toHans} from "../lib/book";
+import Sound from "../components/Sound.astro";
 import Wordmark from "../components/Wordmark.astro";
 import Icon from "../components/Icon.astro";
 import Art from "../components/Art.astro";
@@ -21,7 +28,8 @@ const root = import.meta.env.BASE_URL.replace(/\/?$/, "/"),
 const section = route.split("/")[0],
   g = book.find((x) => x.url === route),
   chapter = chapters.find((c) => "yizhuan/" + c.slug + "/" === route);
-const title = g ? keep(g.full) : chapter ? keep(chapter.name) : sections[section];
+const entry=library.find(x=>x.url===route);
+const title = entry?.title || (g ? keep(g.full) : chapter ? keep(chapter.name) : sections[section]);
 const nav: [string, string[], string[]][] = [
   ["学易", ["learn", "practice", "recite"], ["learn", "practice", "recite"]],
   [
@@ -30,7 +38,7 @@ const nav: [string, string[], string[]][] = [
     ["gua", "yizhuan", "stories", "scholars"],
   ],
   ["用易", ["divine", "gua"], ["divine"]],
-  ["探索", ["atlas", "wiki", "daily"], ["atlas", "wiki", "daily"]],
+  ["探索", ["atlas", "wiki", "daily", "history", "quotes"], ["atlas", "wiki", "daily", "history", "quotes"]],
 ];
 const entries = [
   ["learn", "入门教程", "从阴阳爻开始", "book"],
@@ -38,6 +46,7 @@ const entries = [
   ["yizhuan", "十翼精读", "循传文，解经义", "compass"],
   ["divine", "起卦体验", "动手体会变化", "moon"],
 ];
+const pageTitle=convert(title.replace(/[\ue010\ue011]/g,""),!!prefix);
 const canonical = Astro.site ? new URL(base + route, Astro.site) : undefined;
 ---
 
@@ -56,12 +65,16 @@ const canonical = Astro.site ? new URL(base + route, Astro.site) : undefined;
     <title>{route ? title + " · 观象" : "观象 · 观天地之象，悟变化之道"}</title>
     <meta
       name="description"
-      content={title +
+      content={entry?.description || title +
         " · " +
         (g
           ? keep(g.image)
           : "从阴阳八卦到六十四卦与十翼，读经典、听故事、亲手体验爻的变化。")}
     />
+    <meta property="og:title" content={title+" · 观象"}/>
+    <meta property="og:type" content={route?"article":"website"}/>
+    <meta property="og:description" content={entry?.description||g?.image||"观天地之象，悟变化之道。让每个人都读懂易经。"}/>
+    <script type="application/ld+json" is:inline set:html={JSON.stringify({"@context":"https://schema.org","@type":route?"WebPage":"WebSite",name:pageTitle,url:canonical?.href,inLanguage:prefix?"zh-Hant":"zh-Hans",isAccessibleForFree:true,breadcrumb:canonical?{"@type":"BreadcrumbList",itemListElement:[{"@type":"ListItem",position:1,name:prefix?"觀象":"观象",item:new URL(base,Astro.site).href},...(route?[{"@type":"ListItem",position:2,name:pageTitle,item:canonical.href}]:[])]}:undefined})}/>
     <link rel="icon" href={root + "seal.svg"} /><link
       rel="manifest"
       href={root + "manifest.webmanifest"}
@@ -83,7 +96,7 @@ const canonical = Astro.site ? new URL(base + route, Astro.site) : undefined;
             />
             <meta
               property="og:image"
-              content={new URL(root + "images/hero.webp", Astro.site)}
+              content={new URL(root + "images/"+(g?.num||"hero")+".webp", Astro.site)}
             />
           </>
         </>
@@ -94,7 +107,7 @@ const canonical = Astro.site ? new URL(base + route, Astro.site) : undefined;
       is:inline
       set:html={'@font-face{font-family:Kai;src:url("' +
         root +
-        'fonts/kai.ttf");font-display:swap}'}
+        'fonts/ui.woff2");font-display:swap}'}
     ></style>
     <script is:inline>
       try {
@@ -161,7 +174,7 @@ const canonical = Astro.site ? new URL(base + route, Astro.site) : undefined;
                     <h1>
                       <>
                         <Wordmark hant={!!prefix} />
-                        <img src={root + "seal.svg"} alt="" />
+                        <img width="36" height="36" src={root + "seal.svg"} alt="" />
                       </>
                     </h1>
                     <>
@@ -212,7 +225,7 @@ const canonical = Astro.site ? new URL(base + route, Astro.site) : undefined;
               <div class="daily" id="daily">
                 {book.map((x, i) => (
                   <a hidden={i !== 0} href={base + x.url}>
-                    <Art name={i < 8 ? x.num : "hero"} alt="" />
+                    <Art name={x.num} alt="" />
                     <div>
                       <small>
                         第 {x.num} 卦　·　{keep(x.tr[1])}上{keep(x.tr[0])}下
@@ -266,21 +279,21 @@ const canonical = Astro.site ? new URL(base + route, Astro.site) : undefined;
             </div>
           </>
         ) : (
-          <div class:list={["wrap", "inner", { reading: g || chapter }]}>
+          <div class:list={["wrap", "inner", { reading: g || chapter || entry }]}>
             <div class="crumb">
               <a href={base}>首页</a>　/　
-              {(g || chapter) && (
+              {(g || chapter || entry) && (
                 <>
                   <a href={base + section + "/"}>{sections[section]}</a>　/　
                 </>
               )}
               {title}
             </div>
-            {g ? (
+            {(g||chapter||entry||section==="me"||section==="recite")&&<Sound/>}{entry?<Library route={route} base={base}/>:g ? (
               <Reader g={g} base={base} />
             ) : chapter ? (
               <article>
-                <h1>{title}</h1>
+                <h1>{title}</h1><details class="panel"><summary>本篇词注</summary>{glossaryTerms.filter(w=>w.name.length>1&&chapter.blocks.some(b=>b.text.some(p=>toHans(p).includes(w.name)))).map(w=><p><a class="link" href={base+'wiki/'+w.slug+'/'}>{w.name} · {w.py}</a>　{w.body}</p>)}<a class="link" href={base+'wiki/'}>查阅易学百科 ↗</a></details><div class="toolbar row"><label>阅读方式 <select id="wingMode"><option value="0">原文与白话</option><option value="1">左右对照</option><option value="2">纯原文</option><option value="3">古籍竖排</option><option value="4">白话</option></select></label><button id="speech">朗读</button></div><div class="text" id="wingText">
                 {chapter.blocks.map(({ g: x, text }) => (
                   <section>
                     {x && (
@@ -289,13 +302,12 @@ const canonical = Astro.site ? new URL(base + route, Astro.site) : undefined;
                       </h2>
                     )}
                     {text.map((p, i) => (
-                      <p class="classic" id={(x?.num || "c") + "-" + i}>
-                        {keep(p)}
-                      </p>
+                      <section class="line" id={(x?.num || "c") + "-" + i}><div><p class="classic">
+                        {keep(p)}</p><p class="meaning">{translation(chapter.slug,x?.id,i)}</p></div></section>
                     ))}
                   </section>
                 ))}
-                {(chapter.source || chapter.variants?.length > 0) && (
+                </div>{(chapter.source || chapter.variants?.length > 0) && (
                   <details>
                     <summary>经文来源与异文</summary>
                     {chapter.source && (

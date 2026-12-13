@@ -10,7 +10,7 @@ export default async function setup() {
     ".json": "application/json",
     ".webp": "image/webp",
     ".svg": "image/svg+xml",
-    ".ttf": "font/ttf",
+    ".ttf": "font/ttf", ".woff2":"font/woff2", ".wav":"audio/wav",
   };
   const server = createServer(async (req, res) => {
     try {

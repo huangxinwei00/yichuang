@@ -1,3 +1,4 @@
+import { library } from "./library";
 import raw from "../../data/gua.json";
 import wings from "../../data/wings.json";
 import * as OpenCC from "opencc-js";
@@ -8,6 +9,9 @@ export const number = (n: number) => String(n).padStart(2, "0");
 const toTW = OpenCC.Converter({ from: "cn", to: "tw" }),
   toCN = OpenCC.Converter({ from: "tw", to: "cn" });
 const hantFixes: [string, string][] = [
+  ["日中見鬥", "日中見斗"],
+  ["鴻漸於幹", "鴻漸於干"],
+  ["玩其佔", "玩其占"],
   ["系辭", "繫辭"],
   ["佔問", "占問"],
   ["佔筮", "占筮"],
@@ -93,6 +97,8 @@ export const sections: Record<string, string> = {
   stories: "古今故事",
   atlas: "易学图谱",
   daily: "每日一卦",
+  history: "易学历史",
+  quotes: "经典名句",
   search: "全站搜索",
   practice: "练习中心",
   recite: "诵读背诵",
@@ -107,6 +113,7 @@ export const routes = [
   ...Object.keys(sections)
     .filter(Boolean)
     .map((x) => x + "/"),
+  ...library.map((x) => x.url),
   ...book.map((x) => x.url),
   ...chapters.map((x) => "yizhuan/" + x.slug + "/"),
 ];

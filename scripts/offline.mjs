@@ -7,13 +7,19 @@ for (const size of [192, 512])
     .png()
     .toFile("dist/icon-" + size + ".png");
 const hash = createHash("sha256");
-const packs = Array.from({ length: 5 }, () => ({ bytes: 0, files: [] }));
+const packs = Array.from({ length: 6 }, () => ({ bytes: 0, files: [] }));
 for (const file of readdirSync("dist", { recursive: true }).sort()) {
   const path = file.replaceAll("\\", "/"),
     name = "dist/" + file;
   if (
     !statSync(name).isFile() ||
-    ["packs.json", "sw.js", "sitemap.xml", "robots.txt"].includes(path)
+    [
+      "fonts/kai.ttf",
+      "packs.json",
+      "sw.js",
+      "sitemap.xml",
+      "robots.txt",
+    ].includes(path)
   )
     continue;
   hash.update(path).update(readFileSync(name));
@@ -21,17 +27,21 @@ for (const file of readdirSync("dist", { recursive: true }).sort()) {
   const local = rel.replace(/^hant\//, "");
   const pack =
     packs[
-      path.startsWith("images/")
-        ? 4
-        : local.startsWith("gua/")
-          ? 1
-          : local.startsWith("yizhuan/")
-            ? 2
-            : /^(learn|stories|scholars|wiki|practice|recite|atlas|search|daily|divine)\//.test(
-                  local,
-                )
-              ? 3
-              : 0
+      path.startsWith("images/hero")
+        ? 0
+        : path.startsWith("audio/")
+          ? 5
+          : path.startsWith("images/")
+            ? 4
+            : local.startsWith("gua/")
+              ? 1
+              : local.startsWith("yizhuan/")
+                ? 2
+                : /^(history|quotes|learn|stories|scholars|wiki|practice|recite|atlas|search|daily|divine)\//.test(
+                      local,
+                    )
+                  ? 3
+                  : 0
     ];
   pack.files.push("./" + rel);
   pack.bytes += statSync(name).size;

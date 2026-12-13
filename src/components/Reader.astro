@@ -2,6 +2,10 @@
 import { book, relations, keep } from "../lib/book";
 import readings from "../../data/readings.json";
 import comments from "../../data/commentary.json";
+import {terms,experts,termURL} from '../lib/library';
+import {toHans} from '../lib/book';
+import sources from '../../data/zhengyi.json';
+import art from '../../data/illustrations.json';
 import Art from "./Art.astro";
 import Mark from "./Mark.astro";
 const { g, base } = Astro.props as { g: (typeof book)[number]; base: string };
@@ -31,7 +35,15 @@ const rows = [
   ]),
 ];
 const [ask, ...options] = question?.split("|") || [];
+const sourceText=toHans(rows.map(row=>row[1]).join(''));
+const glossary=terms.filter(t=>sourceText.includes(t.name)&&(terms.indexOf(t)<37?t.name.length>1:t.gua===g.id||['咎','孚','贞'].includes(t.name)));
 const idx = g.id - 1;
+const ref=sources[idx];
+const positions=["起始，先辨条件是否具备。","居下卦之中，留意在内部能做什么。","下卦将尽，观察由内向外的转折。","进入上卦，留意与五爻的距离。","居上卦之中，观察怎样协调其余各爻。","事情走到极处，留意收束或反转。"];
+const lineInfo=Array.from({length:6},(_,i)=>{
+ const opposite=(i+3)%6,positive=g.binary[i]==='1';
+ return {label:g.lines[i].slice(0,2),pos:positions[i],match:positive===(i%2===0)?'当位':'失位',peer:g.lines[opposite].slice(0,2),response:positive!==(g.binary[opposite]==='1')?'阴阳相应':'同类无正应',target:'#line-'+(opposite*2+3),next:book.find(y=>y.binary===g.binary.slice(0,i)+(positive?'0':'1')+g.binary.slice(i+1))!};
+});
 ---
 
 <article data-id={g.id} id="reader">
@@ -49,6 +61,7 @@ const idx = g.id - 1;
           <h2>{tag}</h2>
           <p>{intro}</p>
           <Art name={g.num} alt={alt} hero />
+          {glossary.length>0&&<details class="panel glossary"><summary>随文释词 · {glossary.length}</summary>{glossary.map(x=><section><a class="link" href={base+'wiki/'+x.slug+'/'}>{x.name} · {x.py}</a> <button class="btn" data-word={x.name+' · '+x.py}>加入生词本</button><p>{x.body}</p></section>)}</details>}
         </>
       </>
     )
@@ -98,6 +111,9 @@ const idx = g.id - 1;
         </section>
       ))
     }
+    <details class="brief deep panel"><summary>逐爻读位 · 中、正与应</summary><p>以下按奇位宜阳、偶位宜阴的常用读法观察。爻位只是线索，仍需联系本卦的处境读爻辞。</p>
+    {lineInfo.map(x=><section><h3>{keep(x.label)} · {x.match}</h3><p>{x.pos}与<a class="link" href={x.target}>{keep(x.peer)}</a>{x.response}。</p><a class="link" href={base+x.next.url}>只变此爻 → {keep(x.next.full)}</a></section>)}
+    <div class="row">{['当位','中','应','比','承','乘'].map(n=><a class="btn" href={base+termURL(n)}>{n}</a>)}</div></details>
     {
       g.wenyan.length > 0 && (
         <section class="brief line">
@@ -118,8 +134,8 @@ const idx = g.id - 1;
         <div class="brief" id="stories">
           <h2>古今故事</h2>
           {[ancient, modern].map((s, i) => (
-            <section>
-              <Art name={g.num + (i ? "b" : "a")} alt={s.split("|")[0]} />
+            <section id={i?"modern":"ancient"}>
+              <Art name={g.num + (i ? "b" : "a")} alt={art[idx-8]?.[i+1]||s.split("|")[0]} />
               <h3>{s.split("|")[0]}</h3>
               <small>{i ? "现代案例" : "古代寓言"} · 观象原创 · 虚构</small>
               {s
@@ -140,7 +156,9 @@ const idx = g.id - 1;
         {scholar && (
           <section class="deep">
             <h2>名家对读</h2>
-            <p>{scholar}</p>
+            <blockquote>{keep(ref.quote)}</blockquote>
+            <small>《周易正义》卷{ref.section.slice(0,2)} · {keep(ref.section.slice(2))} · {ref.part}节录　<a class="link" referrerpolicy="no-referrer" href={'https://zh.wikisource.org/w/index.php?oldid='+ref.revision}>核对维基文库底本 ↗</a></small>
+            <p>{scholar}</p><div class="row">{experts.filter(e=>scholar.includes(e.name)).map(e=><a class="link" href={base+'scholars/'+e.slug+'/work/'}>{e.name} · 《{e.work}》 ↗</a>)}</div>
           </section>
         )}
       </>
@@ -169,7 +187,7 @@ const idx = g.id - 1;
               ...options.slice(0, (idx + 1) % 3),
             ].map((o) => (
               <button class="btn" data-answer={String(o === options[0])}>
-                {o}
+                {idx<8?o:keep(o)}
               </button>
             ))}
           </div>

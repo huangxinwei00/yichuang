@@ -19,6 +19,7 @@ export function GET({ params }: { params: { lang?: string } }) {
         image: orig(x.image),
         j: orig(x.judgment),
         tag: readings[i]?.[0] ? note(readings[i][0]) : undefined,
+        translation:note(readings[i][2]),idea:note(readings[i][8]),action:note(readings[i][9]),
         tips: readings[i]?.[5]?.split("|").map(note),
       })),
     ),

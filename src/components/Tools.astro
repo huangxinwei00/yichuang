@@ -9,6 +9,9 @@ import {
   keep,
 } from "../lib/book";
 import readings from "../../data/readings.json";
+import {terms,courses,experts,library} from '../lib/library';
+import Explore from './Explore.astro';
+import Atlas from './Atlas.astro';
 import Birth from "./Birth.astro";
 import Mark from "./Mark.astro";
 import Art from "./Art.astro";
@@ -22,25 +25,6 @@ const lessons = [
   "彖传解释全卦，大象从上下卦取象，小象逐爻解释。文言专论乾坤。系辞上下讨论《易》的观念与方法，说卦列举卦象，序卦解释次序，杂卦并举比较。彖、象各分上下，共十篇。",
   "一爻阴阳互换就得到另一卦。从乾卦把第三爻改成阴，下卦变为兑，上卦仍是乾，于是得天泽履。把二三四爻作下卦、三四五爻作上卦是互卦；六爻全反为错，颠倒排列为综。",
   "读“天行健”时，看到上下两组三阳相重，是从象入手；追问自强如何落实到每天的行为，是从义理入手。历代注家常兼用多种方法。对读王弼注、孔颖达疏与朱熹《周易本义》，分清经文、传文和注家各自在回答什么。",
-];
-const dict = [
-  ["爻 · yáo", "构成卦画的一条线，自下向上计数。"],
-  ["彖 · tuàn", "彖传总论一卦的卦义。"],
-  ["象 · xiàng", "大象观全卦，小象释各爻。"],
-  ["屯 · zhūn", "草木萌生艰难，指初创的阻力。"],
-  ["牝 · pìn", "雌性。坤卦借母马说柔顺而有恒。"],
-  ["亢 · kàng", "过高，乾卦上九用来提示进而不退。"],
-  ["咎 · jiù", "过失、责难。无咎是未招致过失。"],
-  ["利涉大川", "有利于渡过大河，常用来讨论承担艰难任务的时机。"],
-];
-const scholars = [
-  "王弼 · 周易注",
-  "孔颖达 · 周易正义",
-  "程颐 · 伊川易传",
-  "朱熹 · 周易本义",
-  "邵雍 · 皇极经世",
-  "来知德 · 周易集注",
-  "李鼎祚 · 周易集解",
 ];
 const stages = [
   "网站框架与乾坤样板",
@@ -56,6 +40,7 @@ const stages = [
   s === "learn" && (
     <>
       <Birth />
+      <div class="pair">{courses.map(x=><a class="panel" href={base+'learn/'+x.slug+'/'}><small>{x.slug} · {+x.slug<9?'入门':'进阶'}</small><h3>{x.name} →</h3><p>{x.task}</p></a>)}</div><h2>八课速览</h2>
       <p>按顺序学习，或从任何一章开始。</p>
       <div class="row">
         <>
@@ -145,17 +130,11 @@ const stages = [
                 x.binary,
                 keep(x.tr[1]) + "上" + keep(x.tr[0]) + "下",
                 "上" + keep(x.tr[1]) + "下" + keep(x.tr[0]),
-                keep(x.judgment),
-                keep(x.lines.join("")),
-                keep(x.tuan),
-                keep(x.image),
-                ...x.xiang.map(keep),
-                ...x.wenyan.map(keep),
-                readings[i]?.join(""),
+                keep(x.judgment),readings[i][0],
               ].join(" ")}
             >
               <small>{x.num}</small>
-              {i < 8 && <Art name={x.num} alt={readings[i][12]} />}
+              <Art name={x.num} alt={readings[i][12]} />
               <Mark b={x.binary} />
               <span>{keep(x.full)}</span>
               <b>{keep(x.name)}</b>
@@ -168,12 +147,12 @@ const stages = [
         <div id="other">
           <h2 class="searchHead">教程、十翼与词条</h2>
           {[
+            ...[['易学历史','两汉 魏晋 唐 宋 明 经学','history/'],['经典名句','大象 名言','quotes/']],
             ...topics.map((t, i) => [t, lessons[i], "learn/#lesson-" + i]),
-            ...dict.map(([t, d]) => [t, d, "wiki/"]),
-            ...scholars.map((t) => [t, "", "scholars/"]),
+            ...library.map(x=>[x.title,x.description,x.url]),
             ...chapters.map((c) => [
               keep(c.name),
-              keep(c.blocks.flatMap((b) => b.text).join("")),
+              keep(c.blocks[0].text[0]),
               "yizhuan/" + c.slug + "/",
             ]),
           ].map(([title, detail, url]) => (
@@ -191,7 +170,7 @@ const stages = [
     <div class="pair">
       {readings.flatMap((row, i) =>
         [6, 7].map((j) => (
-          <a class="panel" href={base + book[i].url + "#stories"}>
+          <a class="panel" href={base + book[i].url + (j===6?"#ancient":"#modern")}>
             <Art
               name={book[i].num + (j === 6 ? "a" : "b")}
               alt={row[j].split("|")[0]}
@@ -220,41 +199,10 @@ const stages = [
   )
 }
 {
-  s === "wiki" &&
-    dict.map(([t, d]) => (
-      <details class="panel">
-        <>
-          <summary>{t}</summary>
-          <p>{d}</p>
-          <button data-word={t} class="btn">
-            加入生词本
-          </button>
-        </>
-      </details>
-    ))
+  s === "wiki" && <><p>点开词条听读音、看释义，也可加入自己的生词本。</p><div class="pair">{terms.map(t=><details class="panel"><summary>{t.name} · {t.py}</summary><p>{t.body}</p><div class="row"><a class="link" href={base+'wiki/'+t.slug+'/'}>相关概念 ↗</a><button class="btn" data-word={t.name+' · '+t.py}>加入生词本</button><button data-say={t.name}>朗读</button></div></details>)}</div></>
 }
 {
-  s === "scholars" &&
-    scholars.map((t, i) => (
-      <article class="panel">
-        <>
-          <h2>{t}</h2>
-          <p>
-            {
-              [
-                "从卦的整体意旨理解各爻，入门可先读乾卦初九注。",
-                "沿着经、注、疏的层次阅读，看看同一个字如何被逐层解释。",
-                "侧重人事进退，可与乾卦九三对读，思考处境中的自省。",
-                "注意经文的占筮背景，比较卦画与卦辞如何相接。",
-                "从数与次序观察变化，可先比较不同八卦排列。",
-                "尝试将一卦倒过来看，观察综卦怎样改变上下关系。",
-                "汇录前代易说，可从同一爻在不同注家笔下的差异读起。",
-              ][i]
-            }
-          </p>
-        </>
-      </article>
-    ))
+  s==="scholars"&&<><p>从曹魏到明代，沿着注释、象数与义理三条线索阅读。</p><div class="timeline">{experts.map(e=><section class="panel"><small>{e.era} · {e.school}</small><h2><a href={base+'scholars/'+e.slug+'/'}>{e.name} →</a></h2><p>{e.body}</p><a class="link" href={base+'scholars/'+e.slug+'/work/'}>《{e.work}》导读 ↗</a></section>)}</div></>
 }
 {
   s === "progress" && (
@@ -267,11 +215,11 @@ const stages = [
             {
               [
                 "乾坤样章已开放，等待读者审阅。",
-                "经传原文、八课与前八卦研读稿开放，逐句校勘中。",
-                "已收录 16 篇原创故事、24 幅插画。其余卦可读原文。",
-                "基础演示开放，进阶术数待校验。",
-                "基础练习、图谱与词条开放，内容持续补充。",
-                "本地书房试用中，尚未完成发布验收。",
+                "六十四卦与十翼对照阅读、八课、四种索引已开放。",
+                "64 卦研读稿、128 篇原创故事与 192 幅配图。译文待人工审校。",
+                "五种起卦、体用与八宫排盘可供学习。",
+                "已开放课程、图谱、词典、名家导读与复习。",
+                "本地书房、加密备份、离线包与分享功能已开放。",
               ][i]
             }
           </p>
@@ -318,3 +266,6 @@ const stages = [
     </>
   )
 }
+
+{s==="atlas"&&<Atlas base={base}/>}
+{(s==="history"||s==="quotes")&&<Explore base={base} section={s}/>}
