@@ -81,6 +81,16 @@ self.addEventListener("fetch", (e) => {
       } catch {
         const hit = await matchCurrent(req);
         if (hit) return hit;
+        // A viewport change can make the browser request the other resolution.
+        if (/^images\/\d{2}[ab]?(?:-sm)?\.webp$/.test(rel)) {
+          const other = rel.endsWith("-sm.webp")
+            ? rel.replace("-sm.webp", ".webp")
+            : rel.replace(".webp", "-sm.webp");
+          const fallback = await matchCurrent(
+            new Request(new URL(other, self.registration.scope)),
+          );
+          if (fallback) return fallback;
+        }
         return new Response("离线状态，该页尚未下载。", {
           status: 503,
           headers: { "Content-Type": "text/plain;charset=utf-8" },

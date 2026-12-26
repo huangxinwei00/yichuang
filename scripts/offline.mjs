@@ -1,4 +1,10 @@
-import { readdirSync, readFileSync, writeFileSync, statSync, rmSync } from "node:fs";
+import {
+  readdirSync,
+  readFileSync,
+  writeFileSync,
+  statSync,
+  rmSync,
+} from "node:fs";
 import { createHash } from "node:crypto";
 import sharp from "sharp";
 rmSync("dist/fonts/kai.ttf", { force: true });
@@ -8,7 +14,7 @@ for (const size of [192, 512])
     .png()
     .toFile("dist/icon-" + size + ".png");
 const hash = createHash("sha256");
-const packs = Array.from({ length: 6 }, () => ({ bytes: 0, files: [] }));
+const packs = Array.from({ length: 7 }, () => ({ bytes: 0, files: [] }));
 for (const file of readdirSync("dist", { recursive: true }).sort()) {
   const path = file.replaceAll("\\", "/"),
     name = "dist/" + file;
@@ -33,7 +39,9 @@ for (const file of readdirSync("dist", { recursive: true }).sort()) {
         : path.startsWith("audio/")
           ? 5
           : path.startsWith("images/")
-            ? 4
+            ? path.endsWith("-sm.webp")
+              ? 6
+              : 4
             : local.startsWith("gua/") || path === "fonts/book.woff2"
               ? 1
               : local.startsWith("yizhuan/")
@@ -47,6 +55,8 @@ for (const file of readdirSync("dist", { recursive: true }).sort()) {
   pack.files.push("./" + rel);
   pack.bytes += statSync(name).size;
 }
+// Cache identity also covers packaging changes and worker behavior.
+hash.update(JSON.stringify(packs)).update(readFileSync("scripts/worker.js"));
 const version = hash.digest("hex").slice(0, 12);
 writeFileSync("dist/packs.json", JSON.stringify({ version, packs }));
 writeFileSync(

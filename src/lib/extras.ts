@@ -12,6 +12,12 @@ export async function offline(root: string, title: string) {
   const heading = document.createElement("h2");
   heading.textContent = title;
   panel.append(heading);
+  const help = document.createElement("p");
+  help.textContent =
+    document.documentElement.lang === "zh-Hant"
+      ? "插畫兩種規格均含 192 幅，下載其中一種即可離線看圖。"
+      : "插画两种规格均含 192 幅，下载其中一种即可离线看图。";
+  panel.append(help);
   document.getElementById("interactive")!.append(panel);
   const hant = document.documentElement.lang === "zh-Hant";
   const labels = hant
@@ -20,16 +26,18 @@ export async function offline(root: string, title: string) {
         "卦辭與譯注",
         "十翼與譯文",
         "教程與工具",
-        "全套插畫",
+        "插畫 · 標準圖",
         "音樂與環境音",
+        "插畫 · 省流圖",
       ]
     : [
         "应用核心",
         "卦辞与译注",
         "十翼与译文",
         "教程与工具",
-        "全套插画",
+        "插画 · 标准图",
         "音乐与环境音",
+        "插画 · 省流图",
       ];
   const report = document.createElement("output");
   async function stats() {
@@ -43,16 +51,24 @@ export async function offline(root: string, title: string) {
       " MB";
   }
   for (const [i, pack] of packs.entries()) {
+    let ready = false;
     const key = prefix + i;
     const button = document.createElement("button");
     button.className = "btn";
     button.style.margin = "6px";
     async function update() {
+      const cached = (await caches.has(key))
+        ? (await (await caches.open(key)).keys()).length
+        : 0;
+      const count = i === 0 ? Math.max(0, cached - 1) : cached;
+      ready = count === pack.files.length;
       button.textContent =
-        (i === 0 && (await caches.has(key))
-          ? "✓ "
-          : (await caches.has(key))
-            ? "× "
+        (ready
+          ? i === 0
+            ? "✓ "
+            : "× "
+          : count
+            ? "↻ " + count + "/" + pack.files.length + " "
             : "↓ ") +
         labels[i] +
         " " +
@@ -60,11 +76,11 @@ export async function offline(root: string, title: string) {
         " MB";
     }
     await update();
-    if (i === 0 && (await caches.has(key))) button.disabled = true;
+    if (i === 0 && ready) button.disabled = true;
     button.onclick = async () => {
       button.disabled = true;
       try {
-        if (await caches.has(key)) {
+        if (ready) {
           await caches.delete(key);
           const runtime = await caches.open(prefix + "runtime");
           await Promise.all(
@@ -74,10 +90,14 @@ export async function offline(root: string, title: string) {
           );
         } else {
           const cache = await caches.open(key);
-          for (let n = 0; n < pack.files.length; n += 6) {
-            button.textContent = n + " / " + pack.files.length;
+          const existing = new Set((await cache.keys()).map((r) => r.url));
+          const missing = pack.files.filter(
+            (f) => !existing.has(new URL(f, reg.scope).href),
+          );
+          for (let n = 0; n < missing.length; n += 6) {
+            button.textContent = existing.size + n + " / " + pack.files.length;
             await cache.addAll(
-              pack.files
+              missing
                 .slice(n, n + 6)
                 .map(
                   (f) => new Request(root + f.slice(2), { cache: "reload" }),
@@ -87,13 +107,12 @@ export async function offline(root: string, title: string) {
         }
         await stats();
       } catch {
-        await caches.delete(key);
         report.textContent = hant
           ? "下載失敗，請檢查網路與儲存空間。"
           : "下载失败，请检查网络与存储空间。";
       } finally {
-        button.disabled = i === 0 && (await caches.has(key));
         await update();
+        button.disabled = i === 0 && ready;
       }
     };
     panel.append(button);
@@ -155,6 +174,13 @@ export async function shareCard(
     c.fillText(s.slice(i, i + 18), 72, 690 + Math.floor(i / 18) * 69);
   c.font = "42px Kai";
   c.fillText(hant ? "觀象 · 周易研習館" : "观象 · 周易研习馆", 72, 1080);
+  if (window.GuanxiangFiles) {
+    window.GuanxiangFiles.save(
+      "guanxiang.png",
+      canvas.toDataURL("image/png").split(",")[1],
+    );
+    return;
+  }
   const qr = await QR.toCanvas(source || location.origin + location.pathname, {
     width: 182,
   });

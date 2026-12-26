@@ -22,4 +22,12 @@ Astro + TypeScript + npm。构建独立简繁页面，IndexedDB 本地记录，W
 最终质量目标为移动端 Lighthouse 性能、可访问性和 SEO 各 90 以上，WCAG 2.2 AA，所有正式入口均可访问。项目仍在开发，具体完成度以实测为准。
 
 ## 交接入口
+[六十四卦卦牌交互学习](HEXAGRAM-CARDS.md) 已确认采用独立学习页，并从每卦研读页进入。计划分阶段交付四种排列与全盘复原、四盘独立续练、错综互变演示、双向识卦、推演答题和间隔复习。[屯卦交互样稿](HEXAGRAM-CARDS-PREVIEW.html) 仅供设计评审，正式功能尚未开发。
+
+交互已确定采用简洁小牌与水墨大牌、专用按钮翻面。探索时可分步观察或先猜，正式训练先答后看。[四图试摆样稿](HEXAGRAM-LAYOUTS.html) 用于比较四种排法下的八格操作和难度设计。
+
+手机端已确定默认八格操作，保留全局定位和可缩放全盘，兼容点选与专用拖柄。计时默认关闭，个人最佳、正确率和历史用时保存在本机。[学习成就与每日训练](HEXAGRAM-LEARNING.md) 已确定六枚印章、十项能力独立评估、每日 4/8/16 题三档，默认 8 题，到期优先，超额自愿加练。见[今日卦牌样稿](HEXAGRAM-DAILY.html)。
+
+[成长报告与长期学习路径](HEXAGRAM-GROWTH.md) 规划书房内的趋势比较、六十四卦覆盖图、错题复盘和下一步建议。可用[书房样稿](HEXAGRAM-GROWTH.html)评审，尚未接入个人记录。
+
 [架构](ARCHITECTURE.md) · [数据](DATA.md) · [内容](CONTENT.md) · [算法](DIVINATION.md) · [设计](DESIGN.md) · [配图](ILLUSTRATIONS.md) · [测试](TESTING.md) · [维护](MAINTENANCE.md) · [部署](DEPLOYMENT.md)

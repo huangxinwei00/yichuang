@@ -225,7 +225,14 @@ export async function study(
       btn("clear", t("清空记录", "清空記錄")) +
       '</div><output id="msg"></output></div>',
   );
-  if (import.meta.env.PROD)
+  if (window.GuanxiangFiles) {
+    const status = document.createElement("p");
+    status.textContent = t(
+      "安卓离线版 · 全部经文、插画和音频已内置。卸载前请导出备份。",
+      "安卓離線版 · 全部經文、插畫和音訊已內置。解除安裝前請匯出備份。",
+    );
+    $("interactive").append(status);
+  } else if (import.meta.env.PROD)
     import("./extras")
       .then((m) =>
         m.offline(
@@ -320,10 +327,10 @@ export async function study(
         ? i
         : g
           ? g.name +
-            (k === "review"
-              ? " · " + verseLabels[+(verseKey || 0)]
-              : "")
-          : new Date(+i * (k === "journal" ? 1 : 86400000)).toLocaleDateString());
+            (k === "review" ? " · " + verseLabels[+(verseKey || 0)] : "")
+          : new Date(
+              +i * (k === "journal" ? 1 : 86400000),
+            ).toLocaleDateString());
     if (k === "mark") {
       const [page, lang] = i.split("#");
       if (/^(gua|yizhuan)\/[\w-]+\/$/.test(page))
@@ -390,6 +397,13 @@ export async function study(
       );
   });
   function download(text: string, name: string) {
+    if (window.GuanxiangFiles) {
+      const reader = new FileReader();
+      reader.onload = () =>
+        window.GuanxiangFiles?.save(name, String(reader.result).split(",")[1]);
+      reader.readAsDataURL(new Blob([text]));
+      return;
+    }
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([text], { type: "text/plain" }));
     a.download = name;

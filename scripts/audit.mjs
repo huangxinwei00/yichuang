@@ -26,7 +26,10 @@ for (const f of files) {
     for (const part of set.split(",")) {
       const u = part.trim().split(/\s+/)[0];
       if (!u.startsWith("/")) continue;
-      if (!u.startsWith(base) || !fs.existsSync(join("dist", u.slice(base.length))))
+      if (
+        !u.startsWith(base) ||
+        !fs.existsSync(join("dist", u.slice(base.length)))
+      )
         throw Error(f + " srcset → " + u);
     }
   }
@@ -49,10 +52,7 @@ if (
   text.includes("徵吉")
 )
   throw Error("繁体底本或专名被误转换");
-if (
-  text.includes("蓋取諸周易/夬。") ||
-  text.includes("盖取诸周易/夬。")
-)
+if (text.includes("蓋取諸周易/夬。") || text.includes("盖取诸周易/夬。"))
   throw Error("维基内链残留");
 console.log(files.length + " 个页面通过链接检查");
 if (process.env.SITE_URL)
@@ -72,3 +72,32 @@ if (process.env.SITE_URL)
         .join("") +
       "</urlset>",
   );
+if (process.env.SITE_URL) {
+  const map = fs.readFileSync("dist/sitemap.xml", "utf8");
+  const locations = new Set(
+    [...map.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]),
+  );
+  if (locations.size !== files.length) throw Error("站点地图条目数量不符");
+  const absolute = (path) => new URL(base + path, process.env.SITE_URL).href;
+  for (const f of files) {
+    const route = f.replaceAll("\\", "/").replace(/index\.html$/, "");
+    const hans = route.replace(/^hant\//, "");
+    const html = fs.readFileSync(join("dist", f), "utf8");
+    const canonical = absolute(route);
+    if (
+      !locations.has(canonical) ||
+      !html.includes('rel="canonical" href="' + canonical + '"')
+    )
+      throw Error(f + " 规范链接与站点地图不匹配");
+    for (const [lang, path] of [
+      ["zh-Hans", hans],
+      ["zh-Hant", "hant/" + hans],
+    ]) {
+      if (
+        !html.includes('hreflang="' + lang + '" href="' + absolute(path) + '"')
+      )
+        throw Error(f + " 缺少对应的 " + lang + " 链接");
+    }
+  }
+  console.log(files.length + " 个页面通过规范链接、简繁关联和站点地图检查");
+}

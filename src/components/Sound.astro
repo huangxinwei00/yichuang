@@ -13,7 +13,7 @@ const doc=document.documentElement,hant=doc.lang==='zh-Hant';
 const field=(s:string)=>document.getElementById(s) as HTMLInputElement;
 const paper=document.querySelector<HTMLSelectElement>('#paper')!;
 const voice=document.querySelector<HTMLSelectElement>('#voice')!;
-function voices(){voice.options.length=1;for(const v of window.speechSynthesis?.getVoices()||[])if(/^(zh|cmn|yue)/i.test(v.lang))voice.add(new Option(v.name,v.voiceURI));voice.value=localStorage.voice||''}
+function voices(){voice.options.length=1;for(const v of window.speechSynthesis?.getVoices()||[])if(v.localService&&/^(zh|cmn|yue)/i.test(v.lang))voice.add(new Option(v.name,v.voiceURI));voice.value=localStorage.voice||''}
 voices();window.speechSynthesis?.addEventListener('voiceschanged',voices);
 voice.onchange=()=>localStorage.voice=voice.value;
 for(const id of ['volume','rate']){const el=field(id);el.value=localStorage[id]||el.value;el.oninput=()=>{localStorage[id]=el.value;a.volume=+field('volume').value}}

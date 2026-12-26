@@ -91,7 +91,11 @@ click("larger", () => size(+localStorage.size + 2));
 click("smaller", () => size(+localStorage.size - 2));
 for (const p of ["bodyfont", "width", "leading"])
   if (localStorage[p]) doc.style.setProperty("--" + p, localStorage[p]);
-if (import.meta.env.PROD && "serviceWorker" in navigator)
+if (
+  import.meta.env.PROD &&
+  !window.GuanxiangFiles &&
+  "serviceWorker" in navigator
+)
   navigator.serviceWorker.register(root + "sw.js").catch(() => {});
 click("share", () => import("./extras").then((m) => m.shareCard()));
 const reader = $("reader");
@@ -202,15 +206,20 @@ if ($("wingText")) {
   set("chapter:" + route, day);
 }
 window.speechSynthesis?.getVoices();
+let finishSpeech: (() => void) | undefined;
+let loadingVoices = false;
 async function speak(text: string) {
+  if (loadingVoices || !text.trim()) return;
   if (!("speechSynthesis" in window))
-    return alert(t("浏览器暂不支持朗读", "瀏覽器暫不支援朗讀"));
-  if (speechSynthesis.speaking) {
+    return alert(t("浏览器暂不" + "" + "" + "支持朗读", "瀏覽器暫不支援朗讀"));
+  if (finishSpeech || speechSynthesis.speaking) {
+    finishSpeech?.();
     speechSynthesis.cancel();
     return;
   }
   let voices = speechSynthesis.getVoices();
   if (!voices.length) {
+    loadingVoices = true;
     await new Promise<void>((resolve) => {
       const done = () => {
         speechSynthesis.removeEventListener("voiceschanged", done);
@@ -219,27 +228,45 @@ async function speak(text: string) {
       speechSynthesis.addEventListener("voiceschanged", done);
       setTimeout(done, 350);
     });
+    loadingVoices = false;
     voices = speechSynthesis.getVoices();
   }
-  if (voices.length && !voices.some((v) => /^(zh|cmn|yue)/i.test(v.lang)))
-    return alert(t("设备没有中文语音", "裝置沒有中文語音"));
+  voices = voices.filter(
+    (v) => v.localService && /^(zh|cmn|yue)/i.test(v.lang),
+  );
+  if (!voices.length)
+    return alert(
+      t(
+        "未找到本机中文语音，请安装中文语音包后重试",
+        "找不到本機中文語音，請安裝中文語音包後重試",
+      ),
+    );
   const music = $<HTMLAudioElement>("ambient"),
     playing = music && !music.paused;
   if (playing) music.pause();
   const resume = () => {
+    if (finishSpeech !== resume) return;
+    finishSpeech = undefined;
     if (playing && music.hasAttribute("src")) void music.play().catch(() => {});
   };
+  finishSpeech = resume;
   text
     .split(/[。\n]/)
     .filter(Boolean)
     .forEach((p, i, parts) => {
       const u = new SpeechSynthesisUtterance(p);
       u.rate = Number(localStorage.rate) || 1;
-      u.voice = voices.find((x) => x.voiceURI === localStorage.voice) || null;
-      if (i === parts.length - 1) {
-        u.onend = resume;
-        u.onerror = resume;
-      }
+      u.voice =
+        voices.find((x) => x.voiceURI === localStorage.voice) ||
+        voices.find((v) => v.lang === (hant ? "zh-TW" : "zh-CN")) ||
+        voices[0];
+      if (i === parts.length - 1) u.onend = resume;
+      u.onerror = () => {
+        if (finishSpeech === resume) {
+          resume();
+          speechSynthesis.cancel();
+        }
+      };
       u.lang = hant ? "zh-TW" : "zh-CN";
       speechSynthesis.speak(u);
     });

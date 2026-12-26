@@ -70,6 +70,7 @@ test("课程、题型、诵读计划与每日推荐", async ({ page }) => {
   await page.click("#compare");
   await expect(page.locator("#notice")).toContainText("正确");
   await page.click("#known");
+  await expect(page.locator("#pace")).toContainText("1 / 5");
   await page.reload();
   await expect(page.locator("#pace")).toContainText("1 / 5");
   await page.goto("/daily/");
@@ -214,4 +215,72 @@ test("离线音频分段请求与删除", async ({ page, context }) => {
   await pack.click();
   await expect(pack).toContainText("↓");
   expect((await request())[0]).toBe(503);
+});
+test("省流图包断点续传，断网读取另一分辨率", async ({ page, context }) => {
+  await page.goto("/me/");
+  const pack = page.getByRole("button", { name: /省流图/ });
+  await expect(pack).toBeVisible();
+  await page.evaluate(async () => {
+    const reg = await navigator.serviceWorker.ready;
+    const { version, packs } = await (await fetch("/packs.json")).json();
+    const cache = await caches.open(
+      "guanxiang:" + reg.scope + ":" + version + ":6",
+    );
+    await cache.addAll(
+      packs[6].files.slice(0, 6).map((f: string) => new URL(f, reg.scope)),
+    );
+  });
+  await page.reload();
+  await expect(pack).toContainText("6/192");
+  await pack.click();
+  await expect(pack).toContainText("×", { timeout: 20000 });
+  await context.setOffline(true);
+  const widths = await page.evaluate(async () =>
+    Promise.all(
+      ["/images/63b.webp", "/images/63b-sm.webp"].map(
+        async (url) =>
+          (await createImageBitmap(await (await fetch(url)).blob())).width,
+      ),
+    ),
+  );
+  expect(widths).toEqual([420, 420]);
+});
+test("朗读仅选择本地语音，手动停止后恢复环境音", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, "SpeechSynthesisUtterance", {
+      value: class {},
+    });
+    Object.defineProperty(window, "speechSynthesis", {
+      value: {
+        getVoices: () =>
+          [false, true].map((localService) => ({
+            localService,
+            name: String(localService),
+            voiceURI: String(localService),
+            lang: "zh-CN",
+          })),
+        addEventListener() {},
+        cancel() {},
+        speak(u: SpeechSynthesisUtterance) {
+          document.body.dataset.spoken = u.voice?.name;
+        },
+      },
+    });
+  });
+  await page.goto("/gua/01-qian/");
+  await page.click(".sound summary");
+  await expect(page.locator("#voice option")).toHaveCount(2);
+  await page.selectOption("#sound", "rain");
+  await expect
+    .poll(() => page.locator("audio").evaluate((a) => a.paused))
+    .toBe(false);
+  await page.click("#speech");
+  await expect(page.locator("body")).toHaveAttribute("data-spoken", "true");
+  await expect
+    .poll(() => page.locator("audio").evaluate((a) => a.paused))
+    .toBe(true);
+  await page.click("#speech");
+  await expect
+    .poll(() => page.locator("audio").evaluate((a) => a.paused))
+    .toBe(false);
 });
