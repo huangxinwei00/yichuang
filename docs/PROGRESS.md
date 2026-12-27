@@ -45,4 +45,86 @@ Node 22.18.0、npm 10.9.3、Python 3.12（fontTools + brotli 子集化 `ui.woff2
 
 Chrome 模拟 360、390、600、601、768、820、901、940、1280 像素宽度，四个视图未见页面横向溢出。核对 7/30 天题量、十项分数的样本合计、64 格分类、两道屯卦题独立推进和重置、标签选择、分类筛选、五阶段切换及键盘与触屏模拟。修正从识卦图进入互卦题时筛选错位，复测确认所选题与详情一致。仅使用固定数据，未验证真实记录汇总、日期调度、备份、真机和读屏。
 
+已确认 7 日与 30 日滚动报告、最近误选和可选错因标签、按成果推荐且允许跨阶段。新增[导航与首页提案](HEXAGRAM-NAVIGATION.md)及[交互样稿](HEXAGRAM-NAVIGATION.html)，附[桌面首页](navigation-desktop.png)、[手机首页](navigation-mobile.png)、[桌面沉浸](focus-desktop.png)、[手机沉浸](focus-mobile.png)。
+
+Chrome 模拟 360、390、560、561、768、820、821、950、1280 像素宽度，所测视图无页面横向溢出。核对第 8 题选择、暂停遮蔽、恢复、Esc 逐层关闭、退出再进入、提交与结算。验证从屯改选蒙后两种研读入口分别回屯与去蒙，从普通入口再进入探索选乾。另验证模拟触屏进入每日任务和键盘提交错答后回到每日一卦。样稿以固定示例在同页切换，未测正式站点跨页恢复、真实存储、离线切换、读屏或真机。
+
+已确认全站首页「每日一卦」旁入口、任务与续练优先、正式开练自动沉浸。新增[偏好与设备适配设计](HEXAGRAM-PREFERENCES.md)和[偏好样稿](HEXAGRAM-PREFERENCES.html)，附日间、墨蓝桌面与手机截图。Chrome 在 11 种视口尺寸检查四种纸色及跟随系统、三档密度共 165 组布局，页面无横向溢出。核对模拟触屏翻牌、切色保留牌面、试放、系统明暗与减少动画、音效开关和静音浏览器内短音缓冲生成。未验证实际听感、振感、真机、读屏、偏好持久化或全站联动。
+
 细化计划时重新运行 README 五项验证。类型检查 34 个文件无诊断，数据校验通过，7 项单测通过，默认构建 364 页并通过链接检查，13 组浏览器测试通过。本轮只修改文档和样稿，以上结果覆盖现有站点，新增卦牌功能尚未开发或验收。
+
+已确认声音与触觉默认关、分别启用，全站主题可跟随系统并接受手动覆盖，布局自适应并可选紧凑或舒展。新增[技术实施清单与验收矩阵](HEXAGRAM-ENGINEERING.md)，细化模型、计算、组件、存储事务、阶段依赖和 A01–A13。将备份校验提前至首次保存新记录之前。
+
+本轮只修改规划文档。按 README 顺序复跑现有站点五项检查，34 个文件无诊断，数据校验通过，7 项单测通过，构建 364 页且链接检查通过，13 组浏览器测试通过。另对照构建后的两份 book.json，各含 64 卦，简繁 ID、编码和路径逐项一致，六爻编码无重复。新增验收矩阵尚未执行，未进行卦牌子路径构建、真机测试或部署。
+
+已确认 23A、24A、25A。新增[Codex 开发任务清单](HEXAGRAM-TASKS.md)，分三批列出 T01–T25 的文件、依赖、步骤、测试和完成标准。核对 25 个任务编号连续，所有前置任务均在此前，T25 的依赖链覆盖全部任务，已映射 A01–A13。现有测试服务未挂载子路径，适配列入 T08。
+
+清单交接前复跑现有站点检查，34 个文件无诊断，数据校验通过，7 项单测通过，默认构建 364 页并通过链接检查，13 组浏览器测试通过。只更改文档，25 项开发任务均未执行，尚未验证新增功能、子路径和真机。
+
+## 2026-12-26 · 六十四卦卦牌第一批 T01–T08
+
+本地构建已开放 `/cards/`、`/hant/cards/`，从读易、首页、卦表和逐卦研读进入。第一批不写训练记录，不开放续盘、训练或报告。交付依据为本次构建、测试及[桌面截图](cards-live-desktop.png)、[手机视口截图](cards-live-mobile.png)、[圆图截图](cards-live-circle.png)。手机视口由 Chrome 模拟。
+
+| 任务 | 文件与改动 | 测试与实际结果 |
+| --- | --- | --- |
+| T01 | src/lib/card-types.ts，tests/unit/card-fixtures.ts | card-types.test.ts、cards-page.spec.ts 对照 64 个简繁 ID、编码和路径，拒绝缺牌、重复键、位数错误、无动爻试题和异常答题记录。 |
+| T02 | src/lib/card-core.ts、book.ts、tools.ts | card-core.test.ts 验证屯错鼎、综蒙、互剥、初动比，互卦 16 种，4096 组变爻均与逐位异或一致。 |
+| T03 | src/lib/card-layouts.ts | card-layouts.test.ts 反查 256 个位置与 32 组对径，屯的槽位依次为 3、30、36、43。 |
+| T04 | src/pages/[...path].astro，src/components/HexagramCards.astro，src/styles/cards.css | cards-page.spec.ts 禁脚本两版各 64 个研读链接，阻断插画后仍有六爻，键盘翻牌焦点保留。采用独立样式文件，牌背复用构建期模板。 |
+| T05 | src/lib/cards.ts 与卦牌组件、样式 | cards-layout.spec.ts 验证切图、键盘定位、触屏回位、四纸色切换与盘面放大到 200%。实看截图发现圆图内圈重叠，修正半径和牌宽后加旋转前后逐对检测。另测 320、390、640、850、1024、1440 宽各三档，18 组均无重叠或页面横向溢出。 |
+| T06 | src/lib/card-demo.ts | cards-demo.spec.ts 验证互卦两步、打断回放、自综、猜题、零动、初动、全动、采用结果和减少动画。 |
+| T07 | Reader.astro、Tools.astro、[...path].astro、client.ts、card-navigation.ts | cards-navigation.spec.ts 核对 128 个页面入口，简繁各走 5 种模式覆盖 3 种深度，改选蒙后可回屯或读蒙，卦表筛选可恢复，过期和禁存储可降级。筛选恢复复用已有搜索输入事件。 |
+| T08 | scripts/offline.mjs、tests/server.ts、docs/TESTING.md | cards-release.spec.ts 检查作用域、旧版缓存清理、简繁包 0+3 离线推演、缺包提示和补包 1 后研读。子路径外请求返回 404。 |
+
+Windows PowerShell、Playwright Chrome，根路径依次执行 `npm run check`（41 文件零诊断）、`npm run validate:data`（64 卦、384 爻、2 用辞及内容检查通过）、`npm test`（5 文件 11 项通过）、`npm run build`（366 页通过链接检查）、`npm run test:e2e`（21 组通过，含 8 组卦牌）。另在 BASE_PATH=/yichung/ 下构建 366 页并通过链接检查，单独运行 cards-release.spec.ts 通过 1 组。已恢复根路径构建。旧版缓存为测试预置，未覆盖跨浏览器实际安装升级。
+
+**未测项**　真实手机横竖屏、Android 系统返回、真人读屏和浏览器原生 200% 缩放。上述项目不计通过，待补 A12 人工证据。声振与训练验收归后续批次。未暂存、提交、推送或部署。保留原暂存内容，规划与建设记录只补充本轮进展。
+
+## 2026-12-27 · 卦牌第二批 T09–T18
+
+在 `/cards/`、`/hant/cards/` 及练习中心、书房接入训练与错题复习。操作入口按当前语言显示，题目和进度共用稳定 ID。个人输入与成绩保存在浏览器内。对照练习不记正式成绩，无法写入时可重试或转为临时练习。第三批每日任务、能力评估、成就和成长报告仍未开放。
+
+| 任务 | 主要文件 | 本轮验证 |
+| --- | --- | --- |
+| T09 | src/lib/card-types.ts、card-records.ts、study.ts，docs/DATA.md | card-records.test.ts 验证四类键、v1 旧档与混合档，拒绝重复牌、零动试题、异常错因及草稿关联错误。 |
+| T10 | src/lib/card-store.ts、card-records.ts | cards-store.spec.ts 模拟两个标签写同一盘、写入中止及原轮重试。旧修订被拒，中止后记录与写入前一致，重试只结算一次。 |
+| T11 | src/lib/card-import.ts、study.ts、card-store.ts | cards-backup.spec.ts 覆盖 37 张与 16 张方图的两种选择、取消、重复合并、两盘冲突、替换失败、加密恢复和全新浏览器上下文。旧笔记及测验仍可读取。 |
+| T12 | src/lib/card-board.ts | card-board.test.ts 核对四图候选与槽位守恒。两格交换 62/64，三格循环 61/64，八张全对但一格受助时独立 7/8。 |
+| T13 | src/lib/card-progress.ts、card-records.ts | card-progress.test.ts 覆盖第 1、4、11、25、55 天、延期到第 6 天答对后排第 13 天、跨年、重复重放、受助、归档和重错。 |
+| T14 | src/lib/card-board-ui.ts、card-training.ts，src/styles/card-training.css | cards-board.spec.ts 四盘分别放 37、16、8、2 张，简转繁只重开方图。覆盖跨区取回、方向键交换、拖放、出界、第二指打断、视口变化、提示与撤销。实交方图 64 格，泰否互换只生成第 8、57 位两条错题，交卷后旧写入不能复活草稿。 |
+| T15 | src/lib/card-practice.ts | card-practice.test.ts 遍历 4352 个有效题键，检查每题三个不同选项和唯一答案。 |
+| T16 | src/components/HexagramCards.astro、Tools.astro，src/lib/cards.ts、card-demo.ts、card-training.ts、client.ts | cards-practice.spec.ts 验证单卦和综合训练、挑战遮名、Esc、模拟后台、暂停恢复、退出沉浸、跨简繁冻结选项、双击只计一次、答后翻牌与逐爻讲解。 |
+| T17 | src/lib/learn.ts、personal.ts、card-training.ts、study.ts | cards-review.spec.ts 复习屯取互，核对初动、上动、方图 30 位均未被推进。保留筛选、焦点、误选和标签。重复导入没有新增错误次数。 |
+| T18 | tests/browser/cards-release.spec.ts、card-helper.ts，docs/TESTING.md | 两种部署前缀测试离线八张交卷与推演答题、刷新后错题一致、缺包提示和补齐原文。禁用 IndexedDB 时仅临时练习，界面明确未保存。 |
+
+实际构建截图包括[桌面八张复原](cards-training-board.png)、[手机视口选项](cards-training-question.png)、[答后推演](cards-training-answer.png)与[错题筛选](cards-training-review.png)。截图刻意保留一次误选，展示作答前后信息差异。
+
+**交付检查**　Windows PowerShell 与 Playwright Chrome。子路径 `/yichung/` 构建 366 页并通过链接检查，cards-release.spec.ts 1 组通过。恢复根路径后依次运行 `npm run check`（49 文件，零错误、警告和提示）、`npm run validate:data`（64 卦、384 爻及附属内容通过）、`npm test`（9 文件 15 项通过）、`npm run build`（366 页且链接检查通过）、`npm run test:e2e`（34 组通过，含 21 组卦牌）。早期多标签用例在 11 秒调试时限内未完成，改为显式关闭竞争页并恢复前台后通过。最终 dist 为根路径。
+
+**人工验收尚未关闭**　T08、T18 共用的 A12 真机横竖屏与触摸拖柄、Android 系统返回、真人读屏、浏览器原生 200% 缩放待实测。模拟事件、手机视口和盘面缩放不计入这些项目。未在个人真实书房清空或恢复数据，未暂存、提交、推送或部署。保留上一批工作及原暂存状态，工作区另有 .ai-code-tracking.json 变化，未将其作为功能文件编辑。
+
+## 2026-12-27 · 六十四卦卦牌第三批 T19–T25
+
+卦牌页与每日一卦共用「今日卦牌」。书房「卦牌研习」可查报告、识卦图、错题与路径。沿用简繁路由，记录保存在本机。默认每天 8 题，操作音效、短振和计时默认关闭。
+
+| 任务 | 主要变更 | 核验结果 |
+| --- | --- | --- |
+| T19 · 历史与计时 | src/lib/card-learning.ts、card-types.ts、card-records.ts、card-store.ts、card-training.ts | 同日同题取首次有效提交。跨 3 天 5/8 为优先巩固，同日 5/8 为待观察。40 秒前台、5 分钟后台、20 秒前台累计 60 秒。受助或中断不能刷新最快全对。 |
+| T20 · 每日推荐 | card-learning.ts、card-progress.ts、card-store.ts | 首日入门、到期优先、薄弱补强和拓展。3+3+2 分配、候选不足、整盘隔离、追加前后备份合并均有单测。 |
+| T21 · 两个入口 | src/components/HexagramCards.astro、Tools.astro、src/lib/card-home.ts、card-training.ts | 续第 8 题后 6 独立、1 受助、1 错显示 75%。12 到期选 8 题，全部独立答对后 8 题排至第 3 天，剩余 4 题按原日期显示。另测 16 题中场暂停，手机视口横置后进入第 9 题，刷新仍为 8/16。 |
+| T22 · 设备偏好 | card-feedback.ts、card-board-ui.ts、cards.ts、client.ts、Sound.astro、[...path].astro、card-growth.css | 纸色跟随系统与手动覆盖、布局、减少动画、拒绝播放、无振动接口、放对放错均请求 16 毫秒短振。另用 Chrome 实际 AudioContext 测试试听，默认无播放，开启后启动一次 50 毫秒音效，一键关闭后未再触发。 |
+| T23 · 报告与印章 | card-report.ts、card-learning.ts | 相邻完整 7 或 30 天按同档比较，3/8 到 5/8 提升 25 个百分点。双向 18 卦、单向 12 卦、待练 34 卦。第 30 天复习 4/5。六章首次日期经重错和重复导入保持一致。 |
+| T24 · 书房 | card-study.ts、card-home.ts、card-training.ts、Tools.astro | 切换四视图，从错题重做屯取互，返回焦点、简繁筛选和报告周期恢复。测试库 91 天原始记录加 1 轮复习，分页到首日，导出、清空、恢复后 92 轮及旧测验保留。 |
+| T25 · 集成 | tests/browser/cards-release.spec.ts、cards-daily.spec.ts、cards-preferences.spec.ts、cards-study.spec.ts、tests/unit/card-*.test.ts 及维护文档 | A01–05 回归数据、关系、四图、演示和导航。A06–09 回归复原、训练、并发和排期。A10–11 覆盖统计、清单与备份。A12 交互有设备缺测。A13 验证两前缀、旧缓存清理、两个语言入口和断网跨日学习流程，无站外请求。 |
+
+**修复记录**　跨午夜作答曾因截短原题单被存储校验拒绝。保留冻结问题及选项，按实际提交日记分，原日不补签。书房重练返回曾覆盖筛选与焦点，改为保留原会话快照。追加题量或从其他入口完成后，备份合并允许未答部分变化，已提交内容继续校验。超额到期时「继续复习」只列尚待处理的到期题。
+
+**页面与设备证据**　以下为本地构建、隔离浏览器与模拟作答记录，不含个人书房数据。[卦牌首页](cards-growth-live-home.png) · [手机视口](cards-growth-live-mobile.png) · [墨蓝设置](cards-growth-live-prefs.png) · [成长报告](cards-growth-live-study.png) · [识卦图](cards-growth-live-map.png) · [学习路径](cards-growth-live-path.png) · [浏览器 200%](cards-growth-live-zoom.png)。
+
+另用独立 Chrome 配置将测试站点的原生缩放级别设为 log(2)/log(1.2)，1280×900 窗口下实测 devicePixelRatio 为 2，visualViewport.scale 为 1。键盘打开设置、退出、开始答题及切换 30 天。首页、对话框、报告与识卦图的可视宽度和滚动宽度相等。此项为浏览器自动化与截图复核，另有 360 像素宽盘面 200% 自动化。
+
+**补充验证**　繁体模式经键盘启动、选择、Esc 暂停、继续与提交，切换 30 天后焦点留在周期按钮，识卦图可访问性树中有 64 个按钮，关闭书房后回到原入口。另在空白环境开启计时，作答前分别停留约 1.65 和 1 秒，中间暂停 3.2 秒，答后讲解停留 1.5 秒。展开历史显示 2 秒，符合整秒向下取整。阻断 IndexedDB 后今日任务提示临时练习与未保存，书房提示无法读取。
+
+**人工范围与工作区**　ADB 未发现连接的 Android 设备。真机横竖屏、实机触控拖放、Android 系统返回、真人读屏、实际振感和听感均未验收。T08、T18 与 T25 涉及的设备项继续开放。Chrome 的模拟触控、可访问性树、音频节点启动和振动调用只计自动化。无部署、暂存、提交或推送。保留前两批改动、既有 Android 文件和自动更新的 .ai-code-tracking.json。git diff --check 通过，暂存差异指纹与开始时相同。git diff --cached --check 提示原有 android/build.py 第 49 行文件末尾多空行，本批未修改该文件。
+
+**最终结果**　Windows PowerShell、Node 22.18.0、Playwright Chrome。BASE_PATH=/yichung/ 构建 366 页并通过链接检查，单跑 cards-release.spec.ts 1 组通过。恢复默认路径，依次执行 npm run check（54 文件，零错误、警告及提示）、npm run validate:data（64 卦、384 爻及附属内容通过）、npm test（12 个文件 23 项通过）、npm run build（366 页通过链接检查）、npm run test:e2e（41 组通过，含卦牌 28 组）。最后一次重建已包含历史明细计时及独立正确率，cards-study.spec.ts 验证首日原始记录及切换周期后的焦点。dist 保持根路径。

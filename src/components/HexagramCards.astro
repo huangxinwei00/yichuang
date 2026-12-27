@@ -1,0 +1,61 @@
+---
+import '../styles/cards.css'
+import '../styles/card-training.css'
+import {book,keep} from '../lib/book'
+import {indexCards} from '../lib/card-types'
+import Mark from './Mark.astro'
+import readings from '../../data/readings.json'
+const {base,title}=Astro.props
+indexCards(book)
+---
+<div id="cards">
+<div class="hc-links"><h1>{title}</h1><a id="hc-source" hidden></a><a data-reader href={base+'gua/'}>返回六十四卦表</a></div>
+<p id="hc-notice" role="status"></p>
+<div id="hc-static">
+<p>点卦牌研读原文。启用脚本后可切换四图、翻牌与推演。</p>
+<div class="hc-grid">
+{book.map(g=><a href={base+g.url} class="hc-tile" data-id={g.id} data-b={g.binary} data-name={keep(g.name)} data-title={keep(g.full)} data-tr={keep(g.tr)} data-py={g.pinyin}>
+<small>{g.num}</small><Mark b={g.binary}/><span>{keep(g.name)}</span>
+<template><strong>{readings[g.id-1][0]}</strong><p>{keep(g.judgment)}</p><p>{readings[g.id-1][1]}</p></template>
+</a>)}
+</div></div>
+<div id="hc-live" hidden>
+<section id="cg-home" hidden></section>
+<div class="ct-launch hc-links"><button id="ct-one">练这一卦</button><button id="ct-mixed">专项训练</button><button id="ct-board">排盘复原</button><button id="ct-review">卦牌错题本</button><button hidden id="ct-resume">继续练习</button></div>
+<dialog id="ct" aria-labelledby="ct-title"></dialog>
+<div class="hc-layout">
+<section class="hc-panel">
+<div class="hc-tabs" id="hc-layouts">
+<button data-layout="king">文王卦序</button><button data-layout="square">先天方图</button><button data-layout="circle">先天圆图</button><button data-layout="palace">京房八宫</button>
+</div>
+<p id="hc-rule"></p>
+<div class="hc-tools">
+<button id="hc-view">八格</button>
+<div id="hc-pages" class="hc-links" hidden><button id="hc-prev">上组</button><select aria-label="分组" id="hc-group"></select><button id="hc-next">下组</button></div>
+<div id="hc-zoom" class="hc-links"><button id="hc-less" aria-label="缩小">−</button><output id="hc-scale"></output><button id="hc-more" aria-label="放大">＋</button></div>
+<div id="hc-turn" class="hc-links" hidden><button id="hc-left">左转</button><button id="hc-right">右转</button><button id="hc-reset">回正</button></div>
+</div>
+<div id="hc-scroll"><div id="hc-grid"></div></div>
+<div class="hc-tools"><span id="hc-coordinate"></span><button id="hc-locate">定位所选牌</button></div>
+</section>
+<section class="hc-panel hc-detail" id="hc-detail" tabindex="-1">
+<div id="hc-card">
+<div id="hc-front"><small id="hc-tr"></small><h2 id="hc-name"></h2><div id="hc-mark"></div><div id="hc-tag"></div><img alt="" id="hc-art" /></div>
+<div id="hc-back" hidden><h2 id="hc-pron"></h2><small>卦辞原文</small><div id="hc-judgment"></div><small>释名 · 观象研读</small><div id="hc-note"></div></div>
+</div>
+<div class="hc-links"><button class="hc-solid" id="hc-flip">翻牌看卦义</button><a data-reader id="hc-read">研读当前卦</a></div>
+<div class="hc-links"><button id="hc-return">返回所选牌 ↑</button><button id="hc-jump">逐爻推演 ↓</button></div>
+</section></div>
+<section class="hc-panel hc-demo" tabindex="-1" id="hc-demo">
+<div class="hc-tools"><h2>逐爻推演</h2><label><input type="checkbox" id="hc-guess"/> 先猜再揭示</label></div>
+<div class="hc-tabs" id="hc-actions"><button data-op="opposite">错卦</button><button data-op="reverse">综卦</button><button data-op="inner">互卦</button><button data-op="change">变卦</button></div>
+<div class="hc-pair">
+<div><strong id="hc-origin"></strong><div id="hc-lines"></div></div>
+<div><p id="hc-explain"></p><div id="hc-guesses" hidden><select id="hc-answer" aria-label="猜测结果"></select><button id="hc-show">揭示答案</button></div><output id="hc-verdict"></output></div>
+<div><strong id="hc-target"></strong><div id="hc-result"></div></div>
+</div>
+<div class="hc-links" id="hc-controls"><button id="hc-rewind">重置</button><button id="hc-before">上一步</button><button id="hc-step">下一步</button><button id="hc-play">重播</button><button id="hc-end">直接看结果</button><button id="hc-use" class="hc-solid">采用结果</button></div>
+<div class="hc-sr" id="hc-announce" role="status"></div>
+</section>
+</div>
+</div>

@@ -46,7 +46,7 @@ for (const file of readdirSync("dist", { recursive: true }).sort()) {
               ? 1
               : local.startsWith("yizhuan/")
                 ? 2
-                : /^(history|quotes|learn|stories|scholars|wiki|practice|recite|atlas|search|daily|divine)\//.test(
+                : /^(history|quotes|learn|stories|scholars|wiki|practice|cards|recite|atlas|search|daily|divine)\//.test(
                       local,
                     )
                   ? 3

@@ -3,6 +3,8 @@ import { readFile } from "node:fs/promises";
 import { resolve, sep, extname } from "node:path";
 export default async function setup() {
   const dir = resolve("dist");
+  const base = (process.env.BASE_PATH || "/").replace(/\/?$/, "/");
+  if (!/^\/(?:[a-zA-Z0-9_-]+\/)*$/.test(base)) throw Error("Invalid BASE_PATH");
   const types: Record<string, string> = {
     ".html": "text/html;charset=utf-8",
     ".js": "text/javascript",
@@ -17,6 +19,8 @@ export default async function setup() {
       let p = decodeURIComponent(
         new URL(req.url!, "http://localhost").pathname,
       );
+      if (!p.startsWith(base)) throw Error();
+      p = "/" + p.slice(base.length);
       if (p.endsWith("/")) p += "index.html";
       const f = resolve(dir, "." + p);
       if (!f.startsWith(dir + sep)) throw Error();

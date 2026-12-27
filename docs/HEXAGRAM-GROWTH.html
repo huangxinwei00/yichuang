@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="zh-Hans">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>观象 · 卦牌研习 | 我的书房设计样稿</title>
+<style>
+@font-face{font-family:Kai;src:url(../public/fonts/kai.ttf)}
+*{box-sizing:border-box}
+:root{--ink:#302c26;--jade:#214e4a;--red:#a03627;--gold:#875c24;--paper:#f8f5ee;--card:#fffdf8;--line:#ded5c4;--sub:#6a6055;--book:Kai,KaiTi,serif}
+body{margin:auto;max-width:1136px;padding:0 24px 24px;background:var(--paper);color:var(--ink);font:16px/1.6 system-ui,"Microsoft YaHei",sans-serif}
+header,.brand,.row,nav,footer,.barline,.filters,.options,.actions{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header{padding:16px 0}.brand{font:30px var(--book);letter-spacing:2px}.brand img{width:32px}.brand span{font:17px var(--book);padding-left:12px;border-left:1px solid var(--line)}
+nav{justify-content:start;gap:28px;border-block:1px solid var(--line);margin-bottom:18px}
+button,select,summary{font:inherit;cursor:pointer;color:inherit}
+button,select{background:var(--card);min-height:44px;padding:6px 14px;border:1px solid var(--line);border-radius:5px}
+button:hover,select:hover{border-color:var(--gold)}button[aria-pressed=true],.primary{background:var(--jade);color:white;border-color:var(--jade)}
+nav button,nav button[aria-pressed=true]{font:20px var(--book);padding:12px 4px;background:none;border:0;border-bottom:3px solid transparent;border-radius:0}
+nav button[aria-pressed=true]{border-color:var(--red);color:var(--red)}
+:focus-visible{outline:3px solid #936522;outline-offset:3px}
+main:focus{outline:0}
+h1,h2,h3,p{margin:0}h1,h2,h3{font:normal 36px/1.3 var(--book)}h2{font-size:25px}h3{font-size:21px}p{margin-top:8px}
+small,.muted,footer,header>span{font-size:14px;color:var(--sub)}
+em{font-style:normal;color:var(--red)}
+.hero,section{border-radius:10px;border:1px solid var(--line);padding:22px 24px;background:var(--card);min-width:0}
+.hero{margin-bottom:18px;background:linear-gradient(90deg,#fcf8ef 24%,#fcf8efee 49%,#fcf8ef00 82%),url(../public/images/hero-sm.webp) right 49% / 57% auto no-repeat}
+.hero p{max-width:64%;color:var(--jade)}.hero small{color:var(--gold);letter-spacing:1px}
+.grid{display:grid;grid-template-columns:1.12fr 1fr;gap:18px;align-items:start}.stack{display:grid;gap:18px;min-width:0}
+.filters,.options,.actions{justify-content:flex-start;gap:8px}.filters{margin:14px 0}.actions,.options{margin-top:14px}
+.filters button{padding:5px 11px;font-size:15px}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);margin:18px 0;gap:10px}
+.kpis div+div{border-left:1px solid var(--line);padding-left:15px}.kpis strong{display:block;font:32px/1.45 var(--book);color:var(--jade)}
+.days{height:118px;display:flex;align-items:end;gap:7px;justify-content:space-between;border-bottom:1px solid var(--line);background:linear-gradient(transparent 49%,#ede7da 49% 50%,transparent 50%)}
+.days div{flex:1;min-width:0;text-align:center;font-size:14px;color:var(--jade)}
+.days i{display:block;background:#47716a;border-radius:3px 3px 0 0;margin:3px auto 0;max-width:32px}
+small.axis{display:flex;justify-content:space-between;margin:5px 0 12px}
+details{margin-top:12px}summary{color:var(--jade);padding:10px 0}
+.callout{border-left:3px solid var(--jade);background:#f3f0e6;padding:12px 14px;margin-top:14px}
+.barline{display:grid;grid-template-columns:70px 1fr 46px 67px;gap:12px;font-size:14px;margin-top:12px}
+.barline i{height:7px;background:#eee8db;border-radius:1px}.barline b{height:100%;background:var(--jade);display:block}
+.barline .weak{background:var(--red)}.barline span:nth-child(3),.barline span:last-child{text-align:right}
+.barline:nth-child(4),.barline:nth-child(8){padding-top:12px;border-top:1px solid var(--line)}
+.map{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;margin:16px 0}
+.map button{padding:4px 0;min-height:52px;line-height:1.25}.map small{display:block;font-size:12px;color:inherit}
+.map .full{background:var(--jade);color:white}.map .half{background:#eee0c6;color:#704519}.map .selected{outline:2px solid var(--red);outline-offset:1px}
+.item{border-top:1px solid var(--line);padding:15px 0}.item:first-child{border:0}.item:last-child{padding-bottom:0}
+.item button{min-width:92px}.step{display:grid;grid-template-columns:40px 1fr;gap:12px}
+.step strong{border-radius:50%;background:#f4e8d9;font:22px/40px var(--book);height:40px;text-align:center;color:var(--red)}
+.step.current strong{background:var(--jade);color:#fff}.step.current h3{color:var(--jade)}
+footer{margin-top:18px}footer button{font-size:14px}
+@media(max-width:900px){.grid{grid-template-columns:1fr}.hero p{max-width:80%}.hero{background-size:auto,70% auto}.days{gap:4px}}
+@media(max-width:600px){
+body{padding:0 12px 18px}.brand{font-size:24px}.brand span{font-size:15px}.brand img{width:26px}header{padding:12px 0}header>span{font-size:12px}
+nav{justify-content:space-between;gap:0;margin-bottom:12px}nav button,nav button[aria-pressed=true]{font-size:17px;padding:10px 2px}
+h1{font-size:27px}h2{font-size:22px}.grid,.stack{gap:12px}section,.hero{padding:15px}.hero{background-size:auto,auto 100%;background-image:linear-gradient(90deg,#fcf8ef 0%,#fcf8efec 49%,#fcf8ef99),url(../public/images/hero-sm.webp);margin-bottom:12px}.hero p{font-size:14px;max-width:95%}
+.barline{grid-template-columns:60px 1fr 40px 58px;font-size:13px;gap:6px}.kpis strong{font-size:27px}.kpis div+div{padding-left:9px}
+.map{gap:4px;grid-template-columns:repeat(4,1fr)}.map button{min-height:46px;font-size:15px}.map small{display:inline;margin-right:4px}.days{gap:3px}
+.filters{gap:5px}.filters button{font-size:14px;padding:5px 8px}button,select{padding:6px 10px}.item button{min-width:72px}
+}
+</style>
+<header><div class="brand"><img src="../public/seal.svg" alt="">观象<span>我的书房</span></div><span>模拟日期 · 2026.12.26</span></header>
+<nav aria-label="卦牌研习"></nav>
+<main tabindex="-1"></main>
+<footer><span>设计样稿 · 仅使用模拟数据，刷新即重置。重做示例只更新本页错题。</span><button id="reset">恢复示例</button></footer>
+<script>
+const $=id=>document.getElementById(id),main=document.querySelector('main');
+const pages=['成长报告','识卦图','错题本','学习路径'];
+const names=["乾","坤","屯","蒙","需","讼","师","比","小畜","履","泰","否","同人","大有","谦","豫","随","蛊","临","观","噬嗑","贲","剥","复","无妄","大畜","颐","大过","坎","离","咸","恒","遁","大壮","晋","明夷","家人","睽","蹇","解","损","益","夬","姤","萃","升","困","井","革","鼎","震","艮","渐","归妹","丰","旅","巽","兑","涣","节","中孚","小过","既济","未济"];
+const subjects=['看图识卦','看名选卦','错卦','综卦','互卦','变卦','文王卦序','先天方图','先天圆图','京房八宫'];
+const stats=[
+ [[7,8],[6,8],[3,4],[4,4],[5,8],[3,4],[2,2],[1,2],[0,0],[0,0]],
+ [[22,24],[20,24],[11,12],[10,12],[8,16],[9,12],[11,12],[10,12],[8,10],[9,10]]
+];
+const dates=[1,2,4,5,7,9,11,13,14,16,18,20,22,23,25,26,27,29].map(i=>i+1);
+const hero=(label,title,desc)=>'<div class="hero"><small>'+label+'</small><h1>'+title+'</h1><p>'+desc+'</p></div>';
+const btn=(title,code,attrs='')=>'<button onclick="'+code+'" '+attrs+'>'+title+'</button>';
+const primary=(title,code)=>btn(title,code,'class="primary"');
+const options=(arr,idx,fn)=>arr.map((t,i)=>btn(t,fn+'('+i+')','aria-pressed="'+(i===idx)+'"')).join('');
+let page=0,period=0,chosen=2,filter=0,kind=0,selected=-1,step=1;
+function go(i){
+ page=i;document.querySelector('nav').innerHTML=options(pages,page,'go');
+ [report,coverage,wrong,path][i]();main.focus({preventScroll:true});window.scrollTo(0,0)
+}
+function setPeriod(i){period=i;report();document.querySelectorAll('#period button')[i].focus()}
+function report(){
+ const rows=stats[period],n=period?30:7,from=period?'11.26':'12.19';
+ const days=Array.from({length:n},(_,i)=>dates.includes(31-n+i)?8:0);
+ const total=days.reduce((a,b)=>a+b,0);
+ const bars=days.map(v=>'<div>'+(period?'':v||'–')+'<i style="height:'+(v?82:2)+'px"></i></div>').join('');
+ const lines=rows.map(([a,b],i)=>'<div class="barline"><span>'+subjects[i]+'</span><i aria-hidden="true"><b class="'+(i===4?'weak':'')+'" style="width:'+(b?100*a/b:0)+'%"></b></i><span>'+(b?a+'/'+b:'—')+'</span><span>'+(b<8?b?'待观察':'未练习':a/b<.7?'<em>优先巩固</em>':a/b>=.9?'近期稳定':'继续练习')+'</span></div>').join('');
+ main.innerHTML=hero('卦牌研习 · 截至 12 月 25 日','互卦有进步，再练取爻',period?'上期独立答对 7/16，本期 8/16。先重做屯卦，再换一卦试试。':'上期独立答对 3/8，本期 5/8。建议重做屯卦，看看中间四爻怎样组成新卦。')+
+ '<div class="grid"><div class="stack"><section><div class="row"><h2>研习足迹</h2><div id="period" class="filters" style="margin:0">'+options(['近 7 天','近 30 天'],period,'setPeriod')+'</div></div>'+
+ '<div class="kpis"><div><small>任务完成日</small><strong>'+total/8+' 天</strong></div><div><small>每日任务题</small><strong>'+total+' 题</strong></div><div><small>新增双向识卦</small><strong>'+(period?12:3)+' 卦</strong></div></div>'+
+ '<small>每日任务提交题数 · '+from+' — 12.25</small><div class="days" aria-hidden="true">'+bars+'</div><small class="axis"><span>'+from+'</span><span>12.25</span></small>'+
+ '<details><summary>逐日题数</summary>'+days.map((v,i)=>{const d=new Date(Date.UTC(2026,11,26-n+i));return (d.getUTCMonth()+1)+'/'+d.getUTCDate()+' '+v+' 题'}).join('　')+'</details></section>'+
+ '<section><div class="row"><h2>下一步</h2><small>今日 · 12.26</small></div><p>先处理到期题，再补齐还没答对的识卦方向。</p><div class="actions">'+primary('查看到期题','dueList()')+btn('双向识卦 18/64','go(1)')+'</div></section></div>'+
+ '<section><div class="row"><h2>十项能力</h2><small>所选时段 · 独立档</small></div><p class="muted">独立答对数 / 首次提交数</p><div>'+lines+'</div><div class="callout">互卦 · '+(period?'7/16 → 8/16，提升 6.25':'3/8 → 5/8，提升 25')+' 个百分点</div>'+
+ '<details><summary>怎样比较这两期？</summary><small>'+(period?'10.27–11.25 与 11.26–12.25':'12.12–12.18 与 12.19–12.25')+'。两期互卦均达到 8 个样本、4 道不同题且跨 2 天。同题同日只计首次正式提交。此处按报告周期回看，今日选题仍看最近 30 天。</small></details></section></div>'
+}
+const full=[1,2,3,4,5,6,7,8,9,11,12,15,16,23,24,29,30,63],half=[10,13,14,17,18,19,20,21,22,25,26,64];
+function choose(i){chosen=i;coverage();$('g'+i).focus({preventScroll:true});$('direction').scrollIntoView({block:'nearest'})}
+function coverage(){
+ const id=chosen+1;
+ const state=x=>full.includes(x)?2:half.includes(x)?1:0;
+ const labels=['待练','单向','双向'];
+ const cells=names.map((name,i)=>btn('<small>'+String(i+1).padStart(2,'0')+'</small>'+name,'choose('+i+')','id="g'+i+'" class="'+['','half','full'][state(i+1)]+(i===chosen?' selected':'')+'" aria-current="'+(i===chosen)+'" aria-label="'+(i+1)+' '+name+' '+labels[state(i+1)]+'"')).join('');
+ main.innerHTML=hero('累计记录 · 按文王卦序','已能双向认出 18 卦','选一卦查看哪个方向还需要练。推演、排盘和识卦分别记录。')+
+ '<div class="grid"><section><div class="row"><h2>六十四卦</h2><small>青 · 双向 18　金 · 单向 12　白 · 待练 34</small></div><div class="map">'+cells+'</div><small>读屏可按卦序读取每格的状态。</small></section>'+
+ '<section id="direction" aria-live="polite"><h2>'+String(id).padStart(2,'0')+'　'+names[chosen]+' · '+labels[state(id)]+'</h2><p>看图识卦　'+(state(id)?'已独立答对':'待练')+'</p><p>看名选卦　'+(state(id)===2?'已独立答对':'待练')+'</p><div class="callout">'+(id===3?'能认出屯卦，也可以单独复习它的互卦。':state(id)===2?'两个方向都曾独立答对。':state(id)===1?'建议下一次看名字选出卦画。':'先从辨认上下卦开始。')+'</div><div class="actions">'+(id===3?primary('查看屯卦错题','showTun()'):btn('查看学习路径','go(3)'))+btn('下一卦','choose('+(id%64)+')')+'</div></section></div>'
+}
+const seed=[
+ ['03 水雷屯 · 互卦',1,1,1,'12.25','取屯卦的互卦，应得哪一卦？',['山水蒙','山地剥','水地比'],1,'二三四爻为坤，三四五爻为艮。上艮下坤，得山地剥。山水蒙是屯的综卦，六爻上下倒置可得到蒙。'],
+ ['03 水雷屯 · 初爻动',1,1,0,'12.26','屯卦仅初爻动，应得哪一卦？',['水地比','山地剥','山水蒙'],0,'初爻由阳变阴，下卦由震变坤，上坎不变，得水地比。'],
+ ['先天方图 · 第 30 格',2,2,2,'12.29','下震上坎，对应哪一卦？',[],0,'下震上坎，得水雷屯。'],
+ ['看名选卦 · 乾',0,3,5,'已掌握','乾卦的卦画是什么？',[],0,'乾为天，六爻皆阳。']
+];
+let records=structuredClone(seed);
+const labels=['全部','已到期','稍后复习','已掌握'];
+function dueList(){kind=0;filter=1;selected=-1;go(2)}
+function showTun(){kind=2;filter=0;selected=0;go(2)}
+function setFilter(i){filter=i;selected=-1;wrong();document.querySelectorAll('#status button')[i].focus()}
+function setKind(i){kind=i;selected=-1;wrong();$('kind').focus()}
+function pick(i){selected=i;wrong();$('detail').focus()}
+function answer(i){
+ const r=records[selected];
+ if(r[2]!==1)return;
+ const ok=i===r[7];r[9]=i;r[2]=2;r[3]=ok?r[3]+1:0;r[4]=['12.27','12.29','2027.01.02'][r[3]];wrong();$('detail').focus()
+}
+function wrong(){
+ const list=records.map((r,i)=>[r,i]).filter(([r])=>!kind||r[1]===kind-1);
+ const opts=labels.map((v,i)=>v+' '+list.filter(([r])=>!i||r[2]===i).length);
+ const items=list.filter(([r])=>!filter||r[2]===filter).map(([r,i])=>'<div class="item row"><div><h3>'+r[0]+'</h3><small>'+r[3]+'/5　'+(r[2]===3?r[4]:r[4]+(r[4]==='12.25'?' 已逾期':' 到期'))+'</small></div>'+btn(r[2]===1?'重做':'回看','pick('+i+')',i===selected?'aria-pressed="true"':'')+'</div>').join('');
+ const r=records[selected];
+ let detail='<h2>先做原题</h2><p>选择到期题重做。每次只更新这道题的轮次，其他题保持原进度。</p>';
+ if(r){
+ detail='<h2>'+r[0]+'</h2><p>'+r[5]+'</p>';
+ if(r[2]===1)detail+='<div class="options">'+r[6].map((x,i)=>btn(x,'answer('+i+')')).join('')+'</div><p class="muted">先独立作答，提交后再看讲解。</p>';
+ else detail+='<div class="callout">'+(r[9]!==undefined?(r[9]===r[7]?'独立答对':'本次选了'+r[6][r[9]])+' · '+r[3]+'/5 · 下次 '+r[4]:r[2]===3?'五轮已完成':'提前回看，进度不变')+'</div><p>'+r[8]+'</p>'+(selected===0?'<p class="muted">上次误选山水蒙。可对照互卦与综卦的取法。</p>':'')+(r[9]!==undefined&&r[9]!==r[7]?'<p><label>我的错因　<select id="tag" onchange="records[selected][10]=this.selectedIndex">'+['暂不标记','卦名混淆','爻位看反','取爻有误','漏看动爻'].map((t,i)=>'<option '+(i===r[10]?'selected':'')+'>'+t+'</option>').join('')+'</select></label></p>':'')+'<div class="actions">'+btn('返回到期列表','dueList()')+'</div>';
+ }
+ main.innerHTML=hero('卦牌错题 · 12 月 26 日',records.some(r=>r[2]===1)?'今天还有 '+records.filter(r=>r[2]===1).length+' 题到期':'今天的到期题已完成','同一卦的不同题目分别复习。提前回看只复习讲解，轮次不变。')+
+ '<div class="grid"><section><div class="row"><h2>复习清单</h2><select id="kind" aria-label="题型" onchange="setKind(this.selectedIndex)">'+['全部题型','识卦','推演','复原'].map((x,i)=>'<option '+(kind===i?'selected':'')+'>'+x+'</option>').join('')+'</select></div><div class="filters" id="status">'+options(opts,filter,'setFilter')+'</div><div>'+(items||'<p>这个分类暂无题目。</p>')+'</div></section><section id="detail" tabindex="-1">'+detail+'</section></div>'
+}
+const stages=[
+ ['认识卦画','已完成首轮','从初爻向上读，分清阴爻、阳爻和上下卦。','02 从三画辨八卦 · 03 两卦相重 · 04 六个位置'],
+ ['双向识卦','18/64 卦','有 12 卦只答对过一个方向。下一步可看「履」字选出卦画。','03 两卦相重'],
+ ['错综互变','3/4 类达标','互卦还有 2 个不同本卦待独立答对。选两个还没练过的本卦。','07 变化与筮法 · 10 进阶 · 互错综'],
+ ['四图复原','2/4 盘达标','先分组练圆图，再尝试全盘。以首次独立答对至少 58 格为目标。','09 进阶 · 经卦方位 · 12 进阶 · 八宫与纳甲'],
+ ['长期温习','已有 1 题完成五轮','到期再做原题。没有错题时继续混合练习，不用刻意答错。','10 进阶 · 互错综']
+];
+function selectStep(i){step=i;path();$('next').focus()}
+function path(){
+ const s=stages[step];
+ main.innerHTML=hero('个人学习路径 · 可跨阶段','从已会的地方继续','先完成今天的到期复习，再选择想练的方向。任何阶段都可以直接查看。')+
+ '<div class="grid"><section>'+stages.map(([t,m],i)=>'<div class="step item '+(i===step?'current':'')+'"><strong>'+(i+1)+'</strong><div class="row"><div><h3>'+t+'</h3><small>'+m+'</small></div>'+btn(i===step?'查看中':'查看','selectStep('+i+')','aria-pressed="'+(i===step)+'"')+'</div></div>').join('')+'</section>'+
+ '<section id="next" tabindex="-1"><small>下一步建议</small><h2>'+s[0]+'</h2><p>'+s[2]+'</p><div class="callout">可参读课程<br>'+s[3]+'</div><p class="muted">课程阅读与答题进度分别记录。</p><div class="actions">'+primary('查看到期题','dueList()')+btn('查看识卦图','go(1)')+'</div></section></div>'
+}
+$('reset').onclick=()=>location.reload();
+go(0);
+</script>
+</html>

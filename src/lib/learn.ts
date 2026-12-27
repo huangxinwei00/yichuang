@@ -16,6 +16,7 @@ export async function practice(ctx: Context, book: Book[]) {
   )) as { questions: string[][]; names: string[] };
   const query = new URLSearchParams(location.search);
   const saved = await ctx.entries();
+  document.querySelector('[data-card-entry="review"]')?.append(" · "+saved.filter(([key])=>String(key).startsWith('cardwrong:')).length);
   const mistakes = new Set(
     saved
       .map(([k]) => String(k))

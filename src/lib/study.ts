@@ -1,3 +1,7 @@
+import { decode, type Row } from './card-records'
+import { engine } from './card-practice'
+import { restoreRows } from './card-store'
+import { preview } from './card-import'
 import { profile } from "./personal";
 import type { Context, Book } from "./tools";
 const encoder = new TextEncoder();
@@ -50,6 +54,7 @@ function validRecord(key: string, value: unknown) {
     !/^(?:[1-9]|[1-5]\d|6[0-4])(?::[1-7])?$/.test(id)
   )
     return false;
+  if (type.startsWith("card")) return typeof value === "string";
   switch (type) {
     case "daily":
     case "journal":
@@ -113,13 +118,14 @@ export async function restore(s: string, pass: string) {
         Array.isArray(p) &&
         p.length === 2 &&
         typeof p[0] === "string" &&
-        /^(fav|read|journal|word|note|test|wrong|review|daily|chapter|lesson|mark|streak|interval|vocab|pref):.+$/.test(
+        /^(carddraft|cardrun|cardwrong|cardday|fav|read|journal|word|note|test|wrong|review|daily|chapter|lesson|mark|streak|interval|vocab|pref):.+$/.test(
           p[0],
         ) &&
         validRecord(p[0], p[1]),
     )
   )
     throw Error();
+  decode(data.rows);
   return data.rows;
 }
 export async function study(
@@ -210,8 +216,8 @@ export async function study(
       t("本地备份", "本地備份") +
       "</h2><p>" +
       t(
-        "记录只保存在本机。密码留空导出明文，设置密码后加密。密码遗失无法恢复。",
-        "記錄只儲存在本機。密碼留空匯出明文，設定密碼後加密。密碼遺失無法恢復。",
+        "记录只保存在本机。含卦牌进度的备份请使用新版恢复。密码留空导出明文，设置密码后加密。密码遗失无法恢复。",
+        "記錄只儲存在本機。含卦牌進度的備份請使用新版恢復。密碼留空匯出明文，設定密碼後加密。密碼遺失無法恢復。",
       ) +
       '</p><input id="pass" type="password" autocomplete="new-password" placeholder="' +
       t("可选密码", "可選密碼") +
@@ -272,6 +278,7 @@ export async function study(
   });
   await profile(ctx, rows);
   for (const [key, value] of rows) {
+    if (key.startsWith("card")) continue;
     const sep = key.indexOf(":");
     const k = key.slice(0, sep),
       i = key.slice(sep + 1);
@@ -478,8 +485,17 @@ export async function study(
       return;
     }
     try {
-      const data = await restore(await file.text(), pass());
+      let data:Row[] = await restore(await file.text(), pass());
       const replace = $<HTMLInputElement>("replace").checked;
+      const previous = await entries<string,unknown>();
+      const rules = engine(book);
+      const incoming = decode(data,rules);
+      if (!replace) {
+        const cards = await preview(decode(previous,rules),incoming,t);
+        if (!cards) return;
+        data = [...data.filter(([k])=>!k.startsWith("card")), ...cards];
+        decode(data,rules);
+      }
       if (
         !confirm(
           replace
@@ -488,22 +504,16 @@ export async function study(
         )
       )
         return;
-      const previous = await entries();
       const previousPrefs = preferences.map(
         (k) => [k, localStorage.getItem(k)] as const,
       );
       try {
-        if (replace) await ctx.clear();
-        await ctx.setMany(
-          data.filter(([k]: [string]) => !k.startsWith("pref:")),
-        );
         if (replace) for (const k of preferences) localStorage.removeItem(k);
         for (const [k, v] of data)
           if (k.startsWith("pref:") && preferences.includes(k.slice(5)))
             localStorage.setItem(k.slice(5), String(v));
+        await restoreRows(previous,data,replace);
       } catch (e) {
-        await ctx.clear();
-        await ctx.setMany(previous);
         for (const [k, v] of previousPrefs)
           if (v === null) localStorage.removeItem(k);
           else localStorage.setItem(k, v);
@@ -512,8 +522,8 @@ export async function study(
       location.reload();
     } catch {
       $("msg").textContent = t(
-        "文件或密码错误，导入失败",
-        "檔案或密碼錯誤，匯入失敗",
+        "文件、密码或记录有冲突，导入失败，请重新检查",
+        "檔案、密碼或記錄有衝突，匯入失敗，請重新檢查",
       );
     }
   });

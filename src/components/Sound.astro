@@ -3,7 +3,7 @@
 <label>音量 <input id="volume" type="range" min="0" max="1" step="0.05" value=".3"/></label>
 <label>语速 <input id="rate" type="range" min=".5" max="1.6" step=".1" value="1"/></label>
 <label>声音 <select id="voice"><option value="">系统中文</option></select></label>
-<label>纸色 <select id="paper"><option value="light">宣纸</option><option value="white">素白</option><option value="green">青竹</option><option value="dark">墨蓝</option></select></label>
+<label>纸色 <select id="paper"><option value="light">宣纸</option><option value="white">素白</option><option value="green">青竹</option><option value="dark">墨蓝</option><option value="system">跟随系统</option></select></label>
 <button id="motionSetting" class="btn">切换动画</button><output id="audioStatus"></output>
 </div></details>
 <audio loop preload="none" id="ambient"></audio>
@@ -20,7 +20,7 @@ for(const id of ['volume','rate']){const el=field(id);el.value=localStorage[id]|
 field('sound').onchange=async()=>{const v=field('sound').value;a.pause();field('audioStatus').textContent='';if(!v){a.removeAttribute('src');return}a.src=doc.dataset.root+'audio/'+v+'.wav';a.volume=+field('volume').value;try{await a.play()}catch{field('audioStatus').textContent=hant?'此音源目前無法使用。':'此音源当前不可用。'}};
 const motion=field('motionSetting');
 function syncPrefs(){
- const cur=doc.dataset.theme||'light';
+ const cur=localStorage.themeMode==='system'?'system':doc.dataset.theme||'light';
  if([...paper.options].some(o=>o.value===cur))paper.value=cur;
  const on=doc.dataset.motion!=='off';
  motion.setAttribute('aria-pressed',String(on));
@@ -28,6 +28,6 @@ function syncPrefs(){
 }
 syncPrefs();
 window.addEventListener('gx:prefs',syncPrefs);
-paper.onchange=()=>{const v=paper.value;if(v!=='dark')localStorage.lightTheme=v;localStorage.theme=doc.dataset.theme=v;window.dispatchEvent(new Event('gx:prefs'))};
+paper.onchange=()=>window.dispatchEvent(new CustomEvent('gx:paper',{detail:paper.value}));
 motion.onclick=()=>{const next=doc.dataset.motion==='off'?'on':'off';localStorage.motion=doc.dataset.motion=next;window.dispatchEvent(new Event('gx:prefs'))};
 </script>

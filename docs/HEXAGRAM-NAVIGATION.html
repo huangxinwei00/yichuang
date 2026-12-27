@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="zh-Hans">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>观象 · 卦牌学习 | 导航设计样稿</title>
+<style>
+@font-face{font-family:Kai;src:url(../public/fonts/kai.ttf)}
+:root{--ink:#282623;--jade:#234b48;--red:#a6382c;--gold:#875a27;--line:#dbd1bd;--paper:#f8f5ee;--card:#fffdf8;--sub:#685e51;--book:Kai,KaiTi,serif}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 system-ui,"Microsoft YaHei",sans-serif}
+[hidden]{display:none!important}header{border-bottom:1px solid var(--line);background:var(--card)}
+.wrap,main,footer{width:min(1096px,100% - 48px);margin:auto}
+.wrap,.brand,.row,.actions,nav,.tabs,footer,.route,.score,.mark,.shelf,.resume,.tools{display:flex;gap:12px;align-items:center;justify-content:space-between}
+.wrap{min-height:74px}.brand{gap:9px;font:32px var(--book);letter-spacing:3px}.brand img{width:34px}
+h1,h2,h3,p{margin:0}h1,h2,h3{font:normal 34px/1.32 var(--book)}h2{font-size:26px}h3{font-size:21px}p{margin:10px 0;color:var(--sub)}
+small,footer,.meta{font-size:14px;color:var(--sub)}.label{font:17px var(--book);color:var(--gold);letter-spacing:2px}
+a,button,select{appearance:none;font:inherit;color:inherit;cursor:pointer;background:none;border:none;border-radius:5px;text-decoration:none;padding:0}
+a,button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;gap:6px}
+button:hover,a:hover{color:var(--red)}:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+main:focus{outline:none}
+.btn,select{padding:8px 16px;border:1px solid var(--line);background:var(--card);min-height:44px}
+.primary,button[aria-pressed=true]{color:white;background:var(--jade);border-color:var(--jade)}.primary:hover{background:#366460;color:white}
+.subtle{font-size:15px;color:var(--jade)}.active{color:var(--red)}
+nav{gap:36px}.tabs{justify-content:start;gap:24px;margin:12px 0 18px}.tabs button{font-size:16px;border-radius:0;border-bottom:2px solid transparent}
+.tabs .active{border-color:var(--red)}.tabs .right{margin-left:auto;font-size:14px;color:var(--sub)}
+main{padding-top:22px}.actions,.tools{flex-wrap:wrap;justify-content:start;margin-top:18px}.tools{margin:0}
+.hero,section,.route{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:22px 24px;min-width:0}
+.hero{position:relative;overflow:hidden;padding:26px 30px;background:linear-gradient(90deg,#fcf8ef 15%,#fcf8effa 39%,#fcf8ef00 75%),url(../public/images/hero-sm.webp) right 50% / 66% auto no-repeat,#fcf8ef}
+.hero h2{font-size:36px;margin:7px 0 8px}.hero p{color:var(--jade);max-width:55%}.hero .actions{margin-top:12px}
+.score{width:min(395px,100%);justify-content:start;margin:12px 0;gap:14px;font-size:14px;color:var(--sub)}
+.ticks{display:flex;gap:5px;flex:1}.ticks i{height:6px;flex:1;border-radius:2px;background:#dfd6c3}.ticks i.ok{background:var(--jade)}
+.grid{display:grid;grid-template-columns:1.22fr 1fr;gap:18px;margin-top:18px}
+.shelf{margin:18px 0 8px;gap:12px}.tile{position:relative;flex:1;display:flex;flex-direction:column;border:1px solid #cdb88f;border-radius:6px;overflow:hidden;min-height:156px;gap:8px;justify-content:start;padding:8px 0;background:var(--paper);isolation:isolate}
+.tile img{position:absolute;inset:auto 0 0;width:100%;height:55%;object-fit:cover;z-index:-2}
+.tile:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(#fffaf0 43%,#fffaf0ee 59%,#fffaf000 85%)}
+.tile svg{width:50px}.tile span{font:20px var(--book)}.tile:hover{border-color:var(--red)}svg{color:var(--jade)}
+.resume{width:100%;margin-top:12px;padding:11px 15px;background:#f0eee4;text-align:left}.resume b{font:20px var(--book);color:var(--jade)}.resume small{display:block}
+.route{margin-top:18px;flex-wrap:wrap;padding:12px 24px}.route a{font-size:15px;color:var(--jade)}
+footer{border-top:1px solid var(--line);margin-top:20px;padding:12px 0 28px;flex-wrap:wrap}
+.narrow{max-width:800px;margin:24px auto}.minimal header,.minimal footer,.minimal .dock,.minimal .global{display:none}
+.minimal main{max-width:900px}.minimal{background:radial-gradient(ellipse at 50% 40%,#fffef8,#f6f2e8);min-height:100vh}
+.studybar{padding-bottom:12px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.studybar .tools{gap:10px}.studybar .btn{font-size:15px;padding:7px 12px}.center{text-align:center}
+.question{padding:25px 32px;text-align:center}.question h2{font-size:29px;margin:12px 0}
+.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:20px 0}.choices button{padding:14px 4px}
+.submit{min-width:180px}button:disabled{cursor:default;opacity:.5}
+.portrait{position:relative;width:166px;min-height:225px;margin:18px auto;background:linear-gradient(#fffaf0 22%,#fffaf0ee 51%,transparent 83%),url(../public/images/03-sm.webp) center bottom/100% auto no-repeat,#fffaf0;border:1px solid #b99c6a;outline:1px solid #e6d6b7;outline-offset:-6px;padding:16px 4px;border-radius:8px;text-align:center}
+.portrait svg{width:84px;margin:10px auto;display:block}.portrait span{font:23px var(--book)}
+.note{margin-top:16px;border-left:3px solid var(--jade);padding:12px 15px;background:#f3f0e6;text-align:left;color:var(--jade)}
+.list{display:grid;gap:12px;margin-top:16px}.list a,.list button{justify-content:space-between;text-align:left}
+.dock,.hamburger{display:none}.mark{justify-content:start;gap:22px;margin:18px 0}.mark svg{width:76px}
+@media(max-width:950px){nav{gap:20px}.grid{grid-template-columns:1.1fr 1fr}.tile{min-height:148px}.shelf{gap:7px}.hero p{max-width:70%}}
+@media(max-width:820px){
+.wrap,main,footer{width:calc(100% - 32px)}nav{display:none}.wrap{min-height:60px}.brand{font-size:26px}.brand img{width:27px}
+.hamburger{display:inline-flex}.dock{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);padding:4px 0 calc(4px + env(safe-area-inset-bottom));z-index:5}
+html{scroll-padding-bottom:calc(66px + env(safe-area-inset-bottom))}.hamburger{min-width:44px}body:not(.minimal){padding-bottom:calc(66px + env(safe-area-inset-bottom))}.dock button{font-size:15px}.grid{grid-template-columns:1fr;gap:14px}
+.hero{background-size:auto,auto 100%}.shelf{gap:12px}.tabs{gap:18px}.tabs .right{display:none}.route{gap:8px}
+}
+@media(max-width:560px){
+body{font-size:15px}.wrap,main,footer{width:calc(100% - 28px)}h1{font-size:27px}h2{font-size:22px}.row{gap:8px;flex-wrap:wrap}
+main{padding-top:14px}.tabs{justify-content:space-between;margin:5px 0 12px;gap:5px}.tabs button{font-size:15px}
+.hero,section,.route{padding:15px}.hero{background-image:linear-gradient(90deg,#fcf8ef 8%,#fcf8eff0 55%,#fcf8efa8),url(../public/images/hero-sm.webp)}
+.hero h2{font-size:26px}.hero p{max-width:100%;font-size:14px}.score{width:92%}.shelf{gap:6px;margin:12px 0}.tile{min-height:126px;gap:4px}.tile svg{width:39px}.tile span{font-size:17px}
+.meta,small,footer,.subtle{font-size:13px}.actions{gap:8px}.btn{padding:7px 11px}.grid{margin-top:12px}
+.tools{gap:8px}.question{padding:16px 12px}.question h2{font-size:23px}.narrow{margin:14px auto}.choices{gap:6px}.choices button{font-size:15px;padding:10px 0}
+.portrait{width:136px;min-height:183px;margin:12px auto}.portrait svg{width:67px}.portrait span{font-size:20px}.studybar .tools{width:100%;justify-content:space-between}.studybar .btn{font-size:14px}
+.route{display:grid;grid-template-columns:1fr 1fr}.route h3{grid-column:1/-1}.route a,.route button{justify-content:start}
+}
+</style>
+<header><div class="wrap"><button class="brand" onclick="site()"><img src="../public/seal.svg" alt="">观象</button>
+<nav aria-label="全站示例"><button onclick="site()">首页</button><button onclick="gate('学易')">学易</button><button onclick="gate('读易')">读易⌄</button><button onclick="gate('用易')">用易</button><button onclick="gate('探索')">探索</button><button onclick="gate('我的')">我的</button></nav>
+<div class="tools"><button class="subtle" onclick="reader(2)">从《屯》进入</button><button class="hamburger" onclick="gate('读易')" aria-label="读易菜单">☰</button></div>
+</div></header>
+<main tabindex="-1"></main>
+<footer><span>导航样稿 · 仅演示衔接流程，使用模拟进度。刷新后重置。</span><button onclick="location.reload()">恢复示例</button></footer>
+<div class="dock" role="navigation" aria-label="底部导航示例"></div>
+<script>
+const main=document.querySelector('main'),$=id=>document.getElementById(id);
+const b=(label,fn,cls='btn',extra='')=>'<button class="'+cls+'" onclick="'+fn+'" '+extra+'>'+label+'</button>';
+const link=(label,name)=>'<a class="btn" href="HEXAGRAM-'+name+'.html">'+label+' ↗</a>';
+const titles=['乾为天','坤为地','水雷屯','山水蒙'],bits=['111111','000000','100010','010001'],names=['乾','坤','屯','蒙'];
+const pad=n=>String(n).padStart(2,'0');
+function gua(i){
+ return '<svg viewBox="0 0 72 60" role="img" aria-label="'+names[i]+'卦">'+[...bits[i]].reverse().map((v,j)=>'<path d="M1 '+(5+10*j)+(v==='1'?'h70':'h30m10 0h30')+'" fill="none" stroke="currentColor" stroke-width="6"/>').join('')+'</svg>'
+}
+const tiles=()=>'<div class="shelf">'+names.map((n,i)=>b('<img src="../public/images/'+pad(i+1)+'-sm.webp" alt=""><small>'+pad(i+1)+'</small>'+gua(i)+'<span>'+n+'</span>','explore('+i+')','tile','id="pick'+i+'" aria-label="探索'+titles[i]+'"')).join('')+'</div>';
+const modes=['学习首页','自由探索','专项训练'];
+let origin=null,current=0,answer=-1,sent=false,done=false,focusMode=true,paused=false,showSteps=false,returnTo='home',view='';
+function render(html,group=2,target=''){
+ document.body.classList.toggle('minimal',view==='practice'&&(focusMode||paused));
+ document.querySelector('header .subtle').hidden=view==='practice';
+ const dock=['首页','学易','读易','起卦','我的'],actions=['site()', "gate('学易')",'table()', "gate('用易')","gate('我的')"];
+ document.querySelector('.dock').innerHTML=dock.map((t,i)=>b(t,actions[i],group===i?'active':'')).join('');
+ document.querySelectorAll('nav button').forEach((item,i)=>item.classList.toggle('active',i===group));
+ main.innerHTML=html;window.scrollTo(0,0);($(target)||main).focus({preventScroll:true});
+ if($(target))$(target).scrollIntoView({block:'nearest'});
+}
+function tabs(index){
+ return '<div class="row"><h1>卦牌学习</h1>'+b('回到卦表','table()','subtle')+'</div><div class="tabs">'+modes.map((t,i)=>b(t,['home()','explore(current)','training()'][i],i===index?'active':'',i===index?'aria-current="page"':'')).join('')+b('我的书房　↗',"gate(\'我的\')",'right')+'</div>'
+}
+function home(target=''){
+ view='home';origin=null;current=0;
+ render(tabs(0)+'<div class="hero"><span class="label">今日研习　·　全轮约 10 分钟</span><h2>'+(sent?'今日八题已完成':'再练一题，完成今日研习')+'</h2><p>'+(done?'今天的任务已完成。可以继续排盘，或去书房回顾学习记录。':sent?'第八题已提交，继续查看讲解。':'已完成 7 题。最后一题，试试从中间四爻看出互卦。')+'</p>'+
+ '<div class="score"><div class="ticks" aria-hidden="true">'+Array.from({length:8},(_,i)=>'<i class="'+(i<7||sent?'ok':'')+'"></i>').join('')+'</div><span>'+(sent?8:7)+' / 8 题</span></div>'+
+ '<div class="actions">'+(done?b('查看本轮结果','result()','btn primary','id="continue"'):b(sent?'继续看讲解':'继续第 8 题　→',"start(\'home\')",'btn primary','id="continue"'))+b('任务安排','daily()')+'</div></div>'+
+ '<div class="grid"><section><div class="row"><h2>自由探索</h2>'+b('查看卦表　→','table()','subtle')+'</div><p class="meta">选一张卦牌，观察上下卦与六爻。</p>'+tiles()+'</section>'+
+ '<section><div class="row"><h2>接着排盘</h2>'+b('四种排法　→','training()','subtle')+'</div><p class="meta">各盘独立保存，随时回来接着排。</p>'+
+ b('<span><b>先天方图</b><small>已放 37 / 64 张</small></span><span>续练　→</span>','board(1)','resume')+
+ b('<span><b>京房八宫</b><small>已放 16 / 64 张</small></span><span>续练　→</span>','board(3)','resume')+'</section></div>'+
+ '<div class="route"><h3>我的研习</h3>'+b('错题本　→','book(0)','subtle')+link('成长报告','GROWTH')+b('学习路径　→','book(1)','subtle')+'</div>',2,target)
+}
+function site(){
+ view='site';origin=null;current=0;
+ render('<div class="hero"><span class="label">全站首页 · 入口示意</span><h2>观天地之象，悟变化之道</h2><div class="actions">'+b('开始学易',"gate('学易')",'btn primary')+b('探索六十四卦','table()')+'</div></div><section class="narrow"><div class="row"><h2>每日一卦</h2><div class="tools">'+b('卦牌学习','home()','subtle','id="openHome"')+b('今日学习','daily()','subtle')+'</div></div>'+b(gua(2)+'<span>03　水雷屯</span>','reader(2)','mark')+'</section>',0)
+}
+function gate(label){
+ view='gate';origin=null;current=0;
+ const items={
+ '学易':b('练习中心 · 卦牌专项　→','training()')+b('今日练习　→','daily()'),
+ '读易':b('六十四卦　→','table()')+b('卦牌学习　→','home()')+b('水雷屯 · 研读入口　→','reader(2)'),
+ '用易':b('查看卦牌的变化演示　→','explore(2)'),
+ '探索':b('每日一卦　→','daily()'),
+ '我的':link('查看书房交互样稿','GROWTH')+b('卦牌错题本　→','book(0)')+b('长期学习路径　→','book(1)')};
+ render('<section class="narrow"><small>站内入口示意 · 只列出与本次流程相关的内容</small><h1>'+label+'</h1><div class="list">'+items[label]+'</div><div class="actions">'+b('卦牌学习首页','home()','subtle')+'</div></section>',Object.keys(items).indexOf(label)+1)
+}
+function book(i){
+ view='book';render('<section class="narrow"><small>我的书房 · 入口示意</small><h1>'+(i?'学习路径':'卦牌错题本')+'</h1><p>'+(i?'双向识卦已覆盖 18/64 卦。可跨阶段进入四图复原。':'按原题进入复习。其他题型和复习进度保持独立。')+'</p><div class="actions">'+(i?b('查看排盘练习','training()','btn primary'):link('试用书房的错题本','GROWTH'))+b('回卦牌首页','home()')+'</div></section>',5)
+}
+function table(){
+ view='table';current=0;origin=null;render('<section class="narrow"><div class="row"><h1>六十四卦</h1>'+b('卦牌学习　→','explore(0)','btn primary')+'</div><p>原卦表节选 · 点卦名仍去研读页。</p><div class="list">'+titles.map((t,i)=>b(pad(i+1)+'　'+t+'　→','reader('+i+')')).join('')+'</div></section>')
+}
+function reader(i,back=false){
+ view='reader';origin=i;current=i;
+ render('<section class="narrow"><small>研读页 · 标题区示例</small><div class="mark">'+gua(i)+'<div><small>第 '+pad(i+1)+' 卦</small><h1>'+titles[i]+'</h1></div></div><div class="tools">'+b('用卦牌学这一卦','explore('+i+')','btn primary','id="readerStart"')+b('回到卦表','table()')+'</div><p class="note">'+(back?'已回到原来的研读入口。':'可进入自由探索，换一张牌，再比较「返回原文」和「研读当前卦」的去向。')+'</p></section>',2,back?'readerStart':'')
+}
+function explore(i){
+ current=i;view='explore';
+ render(tabs(1)+'<div class="grid"><section><div class="row"><h2>文王卦序</h2><small>前四卦示例</small></div>'+tiles()+'<div class="actions">'+(origin===null?b('返回学习首页','home()'):b('返回《'+names[origin]+'》原文','reader(origin,true)','btn','id="source"'))+'</div></section>'+
+ '<section><div class="mark">'+gua(i)+'<div><small>第 '+pad(i+1)+' 卦</small><h2>'+titles[i]+'</h2></div></div><p>'+['六爻皆阳，上下皆乾。','六爻皆阴，上下皆坤。','上坎下震，试试观察中间四爻。','上艮下坎，与屯卦互为综卦。'][i]+'</p><div class="actions">'+b('研读当前卦 · '+names[i],'reader(current)')+(i===2?link('试用翻牌与推演','CARDS-PREVIEW'):'')+'</div></section></div>');
+ $('pick'+i).setAttribute('aria-current','true');$('pick'+i).style.outline='2px solid var(--red)'
+}
+const layouts=['文王卦序','先天方图','先天圆图','京房八宫'];
+function training(){
+ view='training';
+ render(tabs(2)+'<div class="grid"><section><h2>识卦与推演</h2><p>看图识卦、看名选卦与错综互变。</p><div class="actions">'+b('查看今日任务','daily()','btn primary')+link('试用推演','CARDS-PREVIEW')+'</div></section><section><h2>四图复原</h2><div class="list">'+layouts.map((l,i)=>b(l+'　'+['开始','已放 37 张','开始','已放 16 张'][i]+'　→','board('+i+')')).join('')+'</div></section></div>')
+}
+function board(i){
+ view='board';const placed=[0,37,0,16][i];
+ render('<section class="narrow"><small>四图复原 · 入口预览</small><h1>'+layouts[i]+'</h1><p>'+(placed?'本盘已放 '+placed+' 张，还剩 '+(64-placed)+' 张。':'此盘暂无进度，可从八张练习开始。')+'</p><div class="note">此处演示如何找到进度。下方独立样稿可切换四图试摆八张牌，不载入这里的模拟进度。</div><div class="actions">'+link('试摆四图','LAYOUTS')+b('所有排法','training()')+b('学习首页','home()')+'</div></section>')
+}
+function daily(target=''){
+ view='daily';
+ render('<section class="narrow"><small>每日一卦 · 今日卦牌入口</small><h1>今日研习</h1><p>3 道到期复习，2 道识卦拓展，3 道互卦专项。</p><div class="note">已提交 '+(sent?8:7)+' / 8 题。'+(sent?'可以回看这一轮的讲解。':'剩下最后一道互卦题。')+'</div><div class="actions">'+b(done?'查看结算':sent?'继续看讲解':'继续第 8 题',"start('daily')",'btn primary','id="continue"')+b('学习首页','home()')+link('试用任务分配','DAILY')+'</div></section>',4,target)
+}
+function start(from){
+ returnTo=from;focusMode=true;paused=false;showSteps=false;
+ if(done)result();else practice()
+}
+function leave(){
+ paused=false;showSteps=false;
+ if(returnTo==='daily')daily('continue');else home('continue')
+}
+function pick(i){
+ if(sent||paused)return;
+ answer=i;document.querySelectorAll('.choices button').forEach((e,j)=>e.setAttribute('aria-pressed',i===j));$('submit').disabled=false;
+}
+function submit(){
+ if(sent||answer<0||paused)return;
+ sent=true;practice('feedback')
+}
+function practice(target=''){
+ view='practice';
+ if(paused){
+  render('<section class="narrow center"><h1>已暂停</h1><p>第 8 题的进度已在本页保留，暂停不会提交答案。</p><div class="actions" style="justify-content:center">'+b('继续本题',"paused=false;practice('pause')",'btn primary','id="resume"')+b('退出并保留进度','leave()','btn','id="leave"')+'</div></section>',2,'resume');return
+ }
+ const bar='<div class="row studybar"><div class="label">今日研习　·　第 8 题 / 共 8 题</div><div class="tools">'+b(focusMode?'退出沉浸':'进入沉浸',"focusMode=!focusMode;practice('switch')",'btn','id="switch"')+b('暂停','paused=true;practice()','btn','id="pause"')+b('退出练习','leave()','subtle','id="exit"')+'</div></div>';
+ const panel=sent?
+ '<div class="note" id="feedback" tabindex="-1"><h3>'+(answer===1?'答对了 · 山地剥':'本题答案 · 山地剥')+'</h3><p>二三四爻为下坤，三四五爻为上艮。上艮下坤，得剥。</p>'+
+ (showSteps?'<p>从初爻往上读，屯为 100010。先取 000，再取 001，合为 000001。</p>':'')+'</div><div class="actions" style="justify-content:center">'+b(showSteps?'收起步骤':'查看取爻步骤',"showSteps=!showSteps;practice('steps')",'btn','id="steps"')+b('查看结算　→','done=true;result()','btn primary','id="finish"')+'</div>':
+ '<div class="choices" role="group" aria-label="选择答案">'+['山水蒙','山地剥','水地比'].map((t,i)=>b(t,'pick('+i+')','btn','id="a'+i+'" aria-pressed="'+(answer===i)+'"')).join('')+'</div>'+b('提交答案','submit()','btn primary submit','id="submit" '+(answer<0?'disabled':''))+'<p class="meta">独立作答 · 本轮未计时</p>';
+ render(bar+'<section class="question narrow"><span class="label">互卦练习</span><h2>水雷屯的互卦是哪一卦？</h2><div class="portrait"><small>第 03 卦</small>'+gua(2)+'<span>水雷屯</span></div>'+panel+'</section>',2,target)
+}
+function result(){
+ view='result';render('<section class="narrow"><small>今日研习 · 模拟结算</small><h1>完成 8 / 8 题</h1><p>独立答对 '+(answer===1?7:6)+' 题，提示后答对 1 题，答错 '+(answer===1?0:1)+' 题。</p><div class="note">'+(answer===1?'最后一题独立答对。':'屯卦取互已列入明日复习。')+'</div><div class="actions">'+b(returnTo==='daily'?'返回每日一卦':'回学习首页','leave()','btn primary','id="back"')+link('查看书房样稿','GROWTH')+'</div></section>')
+}
+document.addEventListener('keydown',e=>{
+ if(view!=='practice'||e.key!=='Escape'||e.repeat)return;
+ e.preventDefault();
+ if(showSteps&&!paused){showSteps=false;practice('steps')}
+ else if(paused){paused=false;practice('pause')}
+ else if(focusMode){focusMode=false;practice('switch')}
+ else{paused=true;practice()}
+});
+home();
+</script>
+</html>

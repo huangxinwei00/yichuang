@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="zh-Hans">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>观象 · 今日卦牌 | 学习设计样稿</title>
+<style>
+@font-face{font-family:Kai;src:url(../public/fonts/kai.ttf)}
+*{box-sizing:border-box}
+:root{--ink:#282623;--jade:#234b48;--red:#a6382c;--gold:#895b28;--paper:#f8f5ee;--card:#fffdf8;--line:#dbd1bd;--sub:#6c6257;--book:Kai,KaiTi,serif}
+body{margin:0 auto;max-width:1160px;padding:0 24px 28px;color:var(--ink);background:var(--paper);font:16px/1.6 system-ui,"Microsoft YaHei",sans-serif}
+header,.brand,.row,.options,.act,.task,.award,.stat{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{padding:14px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.brand{font:30px var(--book);letter-spacing:2px}.brand img{width:33px}.brand small{font:18px var(--book);letter-spacing:1px;padding-left:12px;border-left:1px solid var(--line)}
+button,select,summary,label,input{cursor:pointer}
+button,select{font:inherit;min-height:44px;padding:0 15px;background:var(--card);border:1px solid var(--line);border-radius:5px;color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+button:hover,select:hover{border-color:var(--gold)}
+input{width:17px;height:17px;vertical-align:middle;accent-color:var(--jade)}
+small,.sub,footer,.row span{font-size:14px;color:var(--sub)}
+h1,h2,h3,p{margin:0;font-weight:normal}h1{font:40px/1.35 var(--book)}h2{font:25px/1.35 var(--book)}h3{font:21px/1.35 var(--book)}
+.hero{margin:20px 0;background:linear-gradient(90deg,#faf7ef 3%,#faf7ef 43%,#faf7efcc 57%,transparent 80%),url(../public/images/hero-sm.webp) right center/54% auto no-repeat;border-radius:9px;border:1px solid var(--line);padding:23px 26px}
+.hero p{color:var(--jade);margin-top:6px;max-width:56%}.kicker{font-size:14px;color:var(--gold);letter-spacing:2px}
+main{display:grid;grid-template-columns:1.25fr 1fr;gap:20px;align-items:start}
+.box{border-radius:8px;background:var(--card);border:1px solid var(--line);padding:21px 23px;min-width:0}
+.options{margin:16px 0 12px;gap:8px}.options button{flex:1;padding:0 3px}
+button[aria-pressed=true],.primary{background:var(--jade);border-color:var(--jade);color:#fff}
+.task{justify-content:start;gap:15px;padding:14px 0;border-bottom:1px solid #eae4d7}
+.task:last-child{border-bottom:0}.task .digit{flex:0 0 48px;height:48px;background:#f4ecdd;display:grid;place-items:center;font:28px var(--book);color:var(--gold);border-radius:50%}
+.task:first-child .digit{color:var(--red);background:#f8e8df}
+.task small{display:block;margin-top:3px}
+.act{margin-top:13px}.act button{min-width:45%}
+#tail{background:#f2efe5;padding:10px 13px;color:var(--jade);font-size:15px;margin-top:12px;border-left:3px solid var(--jade)}
+#tail:empty{display:none}
+#result{margin-top:14px;border-top:1px solid var(--line);padding-top:14px}
+#result h3{color:var(--red)}#result p{margin-top:8px}
+#stats{margin:14px 0 12px}
+.stat{display:grid;grid-template-columns:68px 1fr 55px 64px;gap:9px;font-size:14px;min-height:33px}
+.val{text-align:right;font-variant-numeric:tabular-nums}
+.bar{height:7px;border-radius:6px;background:#eee9dc;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--jade)}
+.flag{color:var(--red)}.low .bar i{background:var(--red)}
+.dim{color:var(--sub)}.dim .bar i{background:#b6ad9b}
+.stat:nth-child(3),.stat:nth-child(7){border-top:1px solid #ede4d4;padding-top:7px;margin-top:6px}
+details{margin-top:14px;border-top:1px solid var(--line);padding-top:9px}summary{color:var(--jade);min-height:44px;line-height:44px}
+.awards{margin-top:18px}
+#medals{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px}
+.award{justify-content:start;padding:9px 0}
+.stamp{flex:0 0 54px;border:3px double var(--gold);border-radius:6px;font:19px/1.08 var(--book);text-align:center;color:var(--gold);padding:4px}
+.won{background:var(--red);color:var(--card);border-color:var(--card);outline:1px solid var(--red)}
+.award b{font-weight:500}footer{margin-top:17px;display:flex;justify-content:space-between;gap:12px;align-items:center}footer button{white-space:nowrap}
+@media(max-width:850px){main{grid-template-columns:1fr}.hero p{max-width:70%}.hero{background-size:auto,62% auto}#medals{grid-template-columns:1fr 1fr}}
+@media(max-width:590px){body{padding:0 14px 16px}.brand{font-size:24px}.brand small{font-size:16px}.brand img{width:26px}header{gap:8px}header label{width:100%;display:flex;justify-content:space-between;align-items:center}select{font-size:15px;padding:0 7px}.hero{margin:14px 0;padding:15px;background-size:auto,auto 100%;background-image:linear-gradient(90deg,#faf7ef 12%,#faf7efeb 56%,#faf7ef60),url(../public/images/hero-sm.webp)}.hero p{max-width:84%;font-size:14px}h1{font-size:29px}h2{font-size:22px}.box{padding:15px}.options button{font-size:14px}.task{gap:10px}.task .digit{flex-basis:39px;height:39px;font-size:23px}.options{gap:5px}.stat{grid-template-columns:64px 1fr 45px 58px;gap:5px;font-size:13px}#medals{grid-template-columns:1fr;gap:0}.row span{font-size:12px}.act button{min-width:0;font-size:14px}.row{gap:6px;flex-wrap:wrap}main{gap:14px}}
+</style>
+<header><div class="brand"><img src="../public/seal.svg" alt="">观象<small>今日卦牌</small></div>
+<label>模拟情境　<select id="scene"><option>日常巩固</option><option>首次学习</option><option>复习积压</option><option>样本不足</option></select></label></header>
+<section class="hero"><span class="kicker">今日研习</span><h1 id="heading"></h1><p id="intro"></p></section>
+<main>
+<section class="box">
+<div class="row"><h2>今日任务</h2><span id="size"></span></div>
+<div class="options" role="group" aria-label="选择题量"><button>约 5 分钟</button><button>约 10 分钟</button><button>约 20 分钟</button></div>
+<div id="plan" aria-live="polite"></div>
+<p id="tail"></p>
+<div class="act"><label><input id="clock" type="checkbox"> 开启计时</label><button class="primary" id="finish" aria-expanded="false" aria-controls="result">预览结算</button></div>
+<div id="result" hidden role="status"></div>
+</section>
+<section class="box">
+<div class="row"><h2>十项能力</h2><span>近 30 天 · 练习前</span></div>
+<div id="stats"></div>
+<small>分数为独立答对数 / 首次提交数。计时不影响评估。</small>
+<details><summary>为什么优先练这一项？</summary><p class="sub" id="why"></p></details>
+</section>
+</main>
+<section class="box awards"><div class="row"><h2>学习印章</h2><span>练习前 · 朱砂为已获得</span></div><div id="medals"></div></section>
+<footer><span>设计样稿 · 均为模拟数据。只预览分配与结算，不读取本机记录，不实际计时。</span><button id="reset">恢复示例</button></footer>
+<script>
+const $=id=>document.getElementById(id), buttons=[...document.querySelectorAll('.options button')];
+const subjects=['看图识卦','看名选卦','错卦','综卦','互卦','变卦','文王卦序','先天方图','先天圆图','京房八宫'];
+const progress=[[15,16],[12,14],[10,11],[9,10],[5,8],[8,10],[22,24],[14,16],[6,8],[8,8]];
+const stamps=[['初识卦牌','首轮训练','已获得'],['见象知名','双向识卦','18 / 64 卦'],['触类旁通','四类推演','3 / 4 类达标'],['四图归位','独立全盘','2 / 4 盘达标'],['五轮巩固','卦牌复习','最高进度 4 / 5'],['七日研习','累计练习','5 / 7 天']];
+let choice=1;
+function paint(){
+ const scene=$('scene').selectedIndex,n=[4,8,16][choice],newbie=scene===1,sparse=scene===3;
+ const due=[3,0,12,0][scene],first=Math.min(n,due),weak=newbie||sparse?0:Math.ceil((n-first)/2),fresh=n-first-weak;
+ buttons.forEach((el,i)=>el.setAttribute('aria-pressed',String(i===choice)));
+ $('size').textContent='共 '+n+' 题 · 按题数完成';
+ $('heading').textContent=['先复习，再练互卦','从辨认卦画开始',weak?'先复习，再练互卦':'先处理到期题','再试几种不同的卦'][scene];
+ $('intro').textContent=['有 3 题到期，其中 1 题已逾期。先从上次做错的那一题开始。','先从看图认卦、看名选卦开始，再试着推演爻位的变化。','共 12 题到期，按到期日从早到晚复习。做完本轮就可以休息。','互卦只练过 2 题。先多试几个例子，再判断哪些地方值得多练。'][scene];
+ const list=[[first,'到期复习','先重做原题。答错后看分步讲解，明天再练。'],[weak,'互卦专项','近期独立答对 5/8。换一张卦牌，练习从哪三爻取出上下卦。'],[fresh,newbie?'入门练习':'拓展练习',newbie?'交替练习识卦与推演，可先看示范。':'优先练习还没试过的卦，补齐看图与看名两个方向。']];
+ $('plan').innerHTML=list.filter(([v])=>v).map(([v,title,sub])=>'<div class="task"><span class="digit">'+v+'</span><div><h3>'+title+' · '+v+' 题</h3><small>'+sub+'</small></div></div>').join('');
+ $('tail').textContent=due>first?'本轮外还有 '+(due-first)+' 题到期，可自愿加练。原到期日保留。':due?'今天到期的题已全部纳入本轮。':'今天没有到期题。';
+ $('stats').innerHTML=subjects.map((name,i)=>{
+ const [a,b]=newbie?[0,0]:sparse?(i===4?[1,2]:[0,0]):progress[i];
+ const low=b>=8&&a/b<.7, state=!b?'未练习':b<8?'待观察':low?'优先巩固':a/b>=.9?'近期稳定':'继续练习';
+ return '<div class="stat '+(low?'low':b<8?'dim':'')+'"><span>'+name+'</span><span aria-hidden="true" class="bar"><i style="width:'+ (b?100*a/b:0)+'%"></i></span><span class="val">'+(b?a+'/'+b:'—')+'</span><span class="'+(low?'flag':'')+'">'+state+'</span></div>'
+ }).join('');
+ $('why').textContent=newbie||sparse?'至少 8 个有效样本、4 个不同题目且跨 2 天，才会给出强弱判断。现阶段先积累不同题型的练习记录。':'互卦练习跨 3 天，共 8 个不同题目，独立答对 5 题，低于建议的 70%。先排到期复习，有余量时再练互卦。';
+ $('medals').innerHTML=stamps.map(([name,title,detail],i)=>{
+ const got=!newbie&&!sparse&&i===0;
+ return '<div class="award"><span class="stamp '+(got?'won':'')+'">'+name.slice(0,2)+'<br>'+name.slice(2)+'</span><div><b>'+title+'</b><br><small>'+(newbie||sparse?'尚未获得':detail)+'</small></div></div>'
+ }).join('');
+ $('result').hidden=true;$('finish').setAttribute('aria-expanded','false');$('finish').textContent='预览结算';
+}
+function finish(){
+ const n=[4,8,16][choice],timed=$('clock').checked,visible=$('result').hidden;
+ $('result').hidden=!visible;$('finish').textContent=visible?'收起结算':'预览结算';$('finish').setAttribute('aria-expanded',String(visible));
+ $('result').innerHTML='<h3>模拟完成 '+n+'/'+n+' · 独立正确率 75%</h3><p>独立答对 '+(n*.75)+' 题，提示后答对 '+ Math.floor(n/8)+' 题，答错 '+ Math.ceil(n/8)+' 题。错题明天再练。</p><p class="sub">'+(timed?'模拟有效用时 '+['03:45','07:30','15:00'][choice]+'。本轮未全对，不更新最快全对纪录。':'未计时。正确率和复习安排照常记录。')+'</p>';
+}
+buttons.forEach((b,i)=>b.onclick=()=>{choice=i;paint()});
+$('scene').onchange=paint;$('finish').onclick=finish;
+$('clock').onchange=()=>{if(!$('result').hidden){$('result').hidden=true;finish()}};
+$('reset').onclick=()=>{choice=1;$('scene').selectedIndex=0;$('clock').checked=false;document.querySelector('details').open=false;paint()};
+paint();
+</script>
+</html>

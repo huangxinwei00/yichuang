@@ -99,6 +99,7 @@ const stages = [
               {x}
             </button>
           ))}
+          <a data-to-cards href={base+"cards/"}>卦牌学习 ↗</a>
           <a href={base + "atlas/"}>画卦查询 ↗</a>
         </div>
       )}
@@ -235,6 +236,9 @@ const stages = [
   ["daily", "atlas", "practice", "recite", "divine", "me"].includes(s) && (
     <>
       <>
+        {(s==="practice"||s==="me")&&<div class="row"><a class="link" data-card-entry="practice" href={base+"cards/"}>卦牌训练 ↗</a><a class="link" data-card-entry="review" href={base+"cards/"}>卦牌错题本 ↗</a></div>}
+        {s==="me"&&<div class="row"><button class="btn" id="cg-open">卦牌研习 · 成长报告</button><button class="btn" data-study-settings>学习设置</button></div>}
+        {s==="daily"&&<section id="cg-daily" hidden></section>}
         <div id="interactive" data-tool={s} />
         <noscript>请开启 JavaScript 使用本地交互工具。</noscript>
       </>

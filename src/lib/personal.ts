@@ -5,6 +5,8 @@ export async function profile(
 ) {
   const { t, day, $, click, base } = ctx;
   const values = (k: string) => rows.filter(([key]) => key.startsWith(k + ":"));
+  const review=document.querySelector('[data-card-entry="review"]')
+  if(review)review.append(" · "+values("cardwrong").length)
   const days = new Set(values("streak").map(([key]) => Number(key.slice(7))));
   let count = 0;
   for (let d = day; days.has(d); d--) count++;

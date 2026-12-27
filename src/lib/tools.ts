@@ -1,3 +1,4 @@
+import {relatedBits} from "./card-core";
 import { interpret, motion } from "./divine";
 import { change, numbers, coins, stalks } from "./cast";
 import type * as db from "idb-keyval";
@@ -95,11 +96,7 @@ export async function start(ctx: Context) {
               " " +
               link(
                 find(
-                  [
-                    b.slice(1, 4) + b.slice(2, 5),
-                    b.replace(/[01]/g, (c) => (c === "0" ? "1" : "0")),
-                    [...b].reverse().join(""),
-                  ][i],
+                  relatedBits(b)[i],
                 ),
               ),
           )

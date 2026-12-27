@@ -1,4 +1,14 @@
 import { get, set, del, entries, clear, setMany } from "idb-keyval";
+// Only transient preferences when Web Storage access is denied.
+function storage(name: "localStorage" | "sessionStorage") {
+  try {
+    return window[name];
+  } catch {
+    return Object.create(null) as Storage;
+  }
+}
+const localStorage = storage("localStorage"),
+  sessionStorage = storage("sessionStorage");
 const doc = document.documentElement,
   base = doc.dataset.base!,
   root = doc.dataset.root!,
@@ -32,7 +42,18 @@ click("menu", () => {
     String(document.querySelector("nav")!.classList.toggle("open")),
   );
 });
+const colorScheme=matchMedia("(prefers-color-scheme: dark)")
+function paper(v:string){
+  if(!["light","white","green","dark","system"].includes(v))return
+  if(v!=="system"&&v!=="dark")localStorage.lightTheme=v
+  localStorage.themeMode=v==="system"?"system":"manual"
+  localStorage.theme=doc.dataset.theme=v==="system"?(colorScheme.matches?"dark":localStorage.lightTheme||"light"):v
+  dispatchEvent(new Event("gx:prefs"))
+}
+colorScheme.addEventListener("change",()=>{if(localStorage.themeMode==="system")paper("system")})
+window.addEventListener("gx:paper",ev=>paper((ev as CustomEvent).detail))
 click("theme", () => {
+  localStorage.themeMode="manual"
   const cur = doc.dataset.theme;
   if (cur && cur !== "dark") localStorage.lightTheme = cur;
   localStorage.theme = doc.dataset.theme =
@@ -350,4 +371,24 @@ if ($("completeLesson")) {
 }
 if (reader || $("wingText"))
   import("./annotate").then((m) => m.attach(route, hant, day));
-if ($("filter")) import("./search").then((m) => m.enhance(base, hant));
+async function activate() {
+  if ($("cards")) (await import("./cards")).startCards();
+  if ($("filter")) await (await import("./search")).enhance(base, hant);
+  if (document.querySelector("[data-to-cards]")) {
+    const { originLinks } = await import("./card-navigation");
+    onReady(originLinks);
+  }
+}
+void activate();
+if($("cg-open")) $("cg-open").onclick=async()=>{const m=await import("./card-study");await m.showStudy(t)}
+if($("cg-open")||$("cg-daily")){
+ import("./card-home").then(m=>m.portal(t))
+}
+for(const button of document.querySelectorAll<HTMLButtonElement>("[data-study-settings]"))
+ button.onclick=async()=>{const m=await import("./card-feedback");m.settings(t,()=>{if($("cg-daily"))import("./card-home").then(m=>m.portal(t))})}
+for(const entry of document.querySelectorAll<HTMLAnchorElement>("[data-card-entry]")){
+  entry.addEventListener("click",ev=>{
+    if(ev.ctrlKey||ev.metaKey||ev.shiftKey||ev.altKey)return;
+    try { sessionStorage.setItem("gx:training:"+root,JSON.stringify({from:$("interactive").dataset.tool,mode:entry.dataset.cardEntry,expires:Date.now()+60000})) } catch {}
+  })
+}

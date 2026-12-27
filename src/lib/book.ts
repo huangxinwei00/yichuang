@@ -1,3 +1,4 @@
+import {relatedBits} from "./card-core";
 import { library } from "./library";
 import raw from "../../data/gua.json";
 import wings from "../../data/wings.json";
@@ -77,11 +78,7 @@ export const book = raw.map((g) => {
 });
 export const byBits = (b: string) => book.find((g) => g.binary === b)!;
 export function relations(b: string) {
-  return [
-    b.slice(1, 4) + b.slice(2, 5),
-    b.replace(/[01]/g, (c) => (c === "0" ? "1" : "0")),
-    [...b].reverse().join(""),
-  ].map(byBits);
+  return relatedBits(b).map(byBits);
 }
 export const chapters = [
   ...["彖傳上", "彖傳下", "象傳上", "象傳下", "文言傳"].map((title, i) => ({
@@ -112,6 +109,7 @@ export const sections: Record<string, string> = {
   "": "观象",
   learn: "入门教程",
   gua: "六十四卦",
+  cards: "卦牌学习",
   yizhuan: "十翼精读",
   stories: "古今故事",
   atlas: "易学图谱",

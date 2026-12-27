@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="zh-Hans">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>观象 · 卦牌偏好设计样稿</title>
+<style>
+@font-face{font-family:Kai;src:url(../public/fonts/kai.ttf)}
+*{box-sizing:border-box}
+:root{--paper:#f8f5ee;--panel:#fffdf8;--ink:#282623;--soft:#665d4f;--line:#d6cbb9;--accent:#234b48;--gold:#81531e;--red:#a6382c;--wash:#f0eadf;--space:20px;--font:16px;--width:238px;color-scheme:light}
+:root[data-paper=white]{--paper:#fff;--panel:#fafafa;--wash:#eee}
+:root[data-paper=green]{--paper:#e6eee2;--panel:#f6fbf0;--wash:#d7e5d2}
+:root[data-paper=dark]{color-scheme:dark;--paper:#131c26;--panel:#1b2936;--ink:#e8e2d6;--soft:#bbc7ce;--line:#425465;--accent:#9bd7c8;--gold:#e5c18a;--red:#ffac95;--wash:#253747}
+:root[data-size=small]{--space:12px;--width:190px}
+:root[data-size=large]{--space:26px;--font:19px;--width:264px}
+body{max-width:1096px;padding:0 24px 18px;margin:auto;color:var(--ink);background:var(--paper);font:16px/1.6 system-ui,"Microsoft YaHei",sans-serif}
+header,footer,.row,.tools,.logo,.buttons{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+header{padding:16px 0;border-bottom:1px solid var(--line)}
+.logo{font:30px Kai,serif;letter-spacing:2px}.logo img{width:32px}.logo span{border-left:1px solid var(--line);padding-left:14px;font-size:18px}
+main{display:grid;grid-template-columns:1.05fr 1fr;gap:18px;margin:20px 0;align-items:start}
+section{padding:22px;background:var(--panel);border:1px solid var(--line);border-radius:10px;min-width:0}
+h1,h2,h3,p{margin:0}h1,h2,h3{font:normal 26px/1.4 Kai,serif}h3{font-size:21px;color:var(--gold)}
+button,select,input{font:inherit;color:inherit;cursor:pointer;accent-color:var(--accent)}
+button,select{padding:7px 12px;background:var(--panel);border:1px solid var(--line);border-radius:6px;min-height:44px;max-width:100%}
+button:hover,select:hover{border-color:var(--gold)}button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+label{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}input[type=checkbox]{width:19px;height:19px}
+small,footer,.sub{color:var(--soft);font-size:14px}.group{border-top:1px solid var(--line);padding-top:16px;margin-top:16px}
+.primary{background:var(--accent);color:var(--paper);border-color:var(--accent)}
+.preview{font-size:var(--font);text-align:center;padding:var(--space)}
+.scene{position:relative;margin:var(--space) 0;isolation:isolate;overflow:hidden;border-radius:8px;padding:var(--space) 0;background:var(--wash)}
+.scene:before{content:"";position:absolute;inset:0;background:url(../public/images/hero-sm.webp) center /cover;opacity:.6;z-index:-1}
+[data-paper=dark] .scene:before{opacity:.24}
+.card{border:1px solid var(--gold);width:min(var(--width),90%);min-height:19em;margin:auto;position:relative;overflow:hidden;border-radius:9px;background:var(--panel);padding:20px 14px;outline:1px solid var(--line);outline-offset:-7px;box-shadow:0 12px 26px #09111536;isolation:isolate}
+.card img{position:absolute;bottom:0;left:0;width:100%;height:42%;object-fit:cover;opacity:.85;mask-image:linear-gradient(transparent,#000 65%);z-index:-1}
+[data-paper=dark] .card img{opacity:.47}
+.card svg{display:block;width:5.7em;margin:1em auto;color:var(--accent)}
+.card h2{font-size:1.6em}.card p{margin:14px 0}.card strong{font-weight:normal;color:var(--red)}
+.buttons{justify-content:center}.note{margin-top:var(--space);padding:12px;background:var(--wash);text-align:left;border-left:3px solid var(--accent);font-size:15px}
+#status{display:block;font-size:14px;color:var(--soft);margin-top:5px}
+#vol{width:min(145px,35vw)}.tools{justify-content:flex-start}
+footer{border-top:1px solid var(--line);padding-top:14px}
+@media(max-width:820px){main{grid-template-columns:1fr}.card{min-height:17em}:root:not([data-size=large]){--width:200px;--space:14px}}
+@media(max-width:540px){body{padding:0 12px 15px}section{padding:14px}.logo{font-size:23px}.logo img{width:26px}.logo span{font-size:15px;padding-left:8px}header{padding:10px 0}main{margin:12px 0;gap:12px}button,select{padding:6px 9px}h1,h2{font-size:22px}.preview{padding:14px}.row{gap:6px}.preview .buttons button{flex:auto}}
+@media(max-height:500px) and (min-width:620px){.scene{padding:8px}.card{min-height:0;width:min(92%,400px)}.card svg{width:4em;display:inline-block;margin:3px}.card img{display:none}}
+</style>
+<header><div class="logo"><img src="../public/seal.svg" alt="">观象<span>卦牌偏好</span></div><button id="night">切换夜间</button></header>
+<main>
+<section class="preview">
+<div class="row"><h1>试一张卦牌</h1><small id="theme"></small></div>
+<div class="scene"><div class="card" id="face">
+<strong>第 03 卦</strong>
+<div id="front"><svg viewBox="0 0 100 84" role="img" aria-label="水雷屯，自下而上为阳阴阴阴阳阴"><path d="M0 7h43m14 0h43M0 21h100M0 35h43m14 0h43M0 49h43m14 0h43M0 63h43m14 0h43M0 77h100" stroke="currentColor" stroke-width="8"/></svg><h2>水雷屯</h2><span>上坎 · 下震</span></div>
+<div id="back" hidden><h2>屯 · zhūn</h2><p>云雷，屯；<br>君子以经纶。</p><small>《象传》</small></div>
+<img alt="" src="../public/images/03-sm.webp"></div></div>
+<div class="buttons"><button id="flip" class="primary">翻牌看卦义</button><button id="place">试放入第 3 格</button></div>
+<div class="note" role="status"><span id="action">卦画正面 · 可先试翻牌</span><span id="status">声音与触觉均已关闭，操作仍有文字提示。</span></div>
+</section>
+<section><h2>学习设置</h2>
+<div class="group"><h3>显示与布局</h3>
+<div class="row"><label for="paper">纸色</label><select id="paper"><option value="light">宣纸</option><option value="white">素白</option><option value="green">青竹</option><option value="dark">墨蓝</option><option value="auto">跟随系统</option></select></div>
+<div class="row"><label for="size">牌面密度</label><select id="size"><option value="auto">自动适配</option><option value="small">紧凑</option><option value="large">舒展</option></select></div>
+<label><input type="checkbox" id="reduce">减少动画</label>
+<small id="motion"></small></div>
+<div class="group"><h3>声音与触觉</h3>
+<div class="row"><label><input type="checkbox" id="sound">操作音效</label><button id="listen" disabled>试听翻牌</button></div>
+<div class="row"><label for="vol">音效音量</label><div class="tools"><input type="range" id="vol" min="0" max="100" step="5" value="25" disabled><output id="level" for="vol">25%</output></div></div>
+<div class="row"><label><input type="checkbox" id="touch">短振反馈</label><button id="pulse" disabled>试振一次</button></div>
+<small id="support"></small>
+</div>
+<div class="group row"><button id="mute">关闭声音与触觉</button><button id="reset">恢复示例</button></div>
+</section>
+</main>
+<footer>设计样稿 · 只在此页生效，刷新重置。启用后，翻牌和试放会尝试播放短音或振动。试放不判分。</footer>
+<script>
+const $=id=>document.getElementById(id),root=document.documentElement,night=matchMedia('(prefers-color-scheme: dark)'),reduced=matchMedia('(prefers-reduced-motion: reduce)');
+let last='light',audio,source,animation,flipped=false;
+const vibrate=typeof navigator.vibrate==='function';
+function paint(){
+ const paper=$('paper').value;
+ const actual=paper==='auto'?(night.matches?'dark':last):paper;
+ if(actual!=='dark')last=actual;
+ root.dataset.paper=actual;root.dataset.size=$('size').value;
+ $('theme').textContent=({light:'宣纸',white:'素白',green:'青竹',dark:'墨蓝'})[actual]+' · '+$('size').selectedOptions[0].text;
+ $('night').textContent=actual==='dark'?'返回日间':'切换夜间';
+ $('motion').textContent=reduced.matches?'系统已要求减少动画，翻牌直接切换。':$('reduce').checked?'翻牌直接切换，保留说明。':'翻牌时短暂淡入。';
+ if(reduced.matches||$('reduce').checked)animation?.cancel()
+}
+function controls(){
+ $('listen').disabled=$('vol').disabled=!$('sound').checked;
+ $('pulse').disabled=!$('touch').checked||!vibrate;
+ $('level').textContent=$('vol').value+'%';
+ $('support').textContent=vibrate?'是否振动取决于设备和系统设置。':'当前环境未提供振动接口，仍有文字提示。';
+ $('touch').disabled=!vibrate;
+ if(!$('sound').checked||+$('vol').value===0)source?.stop();
+ $('status').textContent=[$('sound').checked?'音效 '+$('level').textContent:'音效关闭',$('touch').checked?'短振开启':'短振关闭'].join(' · ')
+}
+async function noise(drop){
+ try{
+ audio??=new AudioContext();if(audio.state!=='running')await audio.resume();
+ if(!$('sound').checked||document.hidden||!+$('vol').value)return;
+ source?.stop();
+ const n=audio.createBuffer(1,Math.floor(audio.sampleRate*(drop?.05:.11)),audio.sampleRate),data=n.getChannelData(0);
+ for(let i=0;i<data.length;i++)data[i]=(Math.random()*2-1)*Math.sin(Math.PI*i/data.length)*Math.exp(-2*i/data.length);
+ const filter=audio.createBiquadFilter(),gain=audio.createGain();filter.type='lowpass';filter.frequency.value=drop?800:3200;gain.gain.value=+$('vol').value*.003;
+ source=audio.createBufferSource();source.buffer=n;source.connect(filter).connect(gain).connect(audio.destination);source.start()
+ }catch{$('status').textContent='音效不可用，仍可查看操作结果。'}
+}
+function feedback(drop=false,only=''){
+ $('status').textContent='已显示文字反馈';
+ if(only!=='sound'&&$('touch').checked&&vibrate){
+ try{$('status').textContent+=navigator.vibrate(drop?16:10)?' · 已请求短振':' · 当前无法振动'}catch{$('status').textContent+=' · 振动不可用'}
+ }
+ if(only!=='touch'&&$('sound').checked&&+$('vol').value){$('status').textContent+=' · 已请求音效';noise(drop)}
+}
+$('flip').onclick=()=>{
+ flipped=!flipped;$('front').hidden=flipped;$('back').hidden=!flipped;
+ $('flip').textContent=flipped?'翻回卦画':'翻牌看卦义';$('action').textContent=flipped?'卦义背面 · 水雷屯':'卦画正面 · 水雷屯';
+ animation?.cancel();if(!reduced.matches&&!$('reduce').checked)animation=$('face').animate?.([{opacity:.6},{opacity:1}],{duration:170});
+ feedback()
+}
+$('place').onclick=()=>{$('action').textContent='已试放到第 3 格 · 不判分';feedback(true)};
+$('listen').onclick=()=>feedback(false,'sound');$('pulse').onclick=()=>feedback(true,'touch');
+$('night').onclick=()=>{$('paper').value=root.dataset.paper==='dark'?last:'dark';paint()};
+for(const id of ['paper','size','reduce'])$(id).onchange=paint;
+for(const id of ['vol','sound','touch'])$(id).oninput=controls;
+$('mute').onclick=()=>{$('sound').checked=$('touch').checked=false;controls()};
+$('reset').onclick=()=>location.reload();
+night.addEventListener('change',paint);reduced.addEventListener('change',paint);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)source?.stop()});
+paint();controls();
+</script>
+</html>

@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="zh-Hans">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>观象 · 水雷屯 | 卦牌交互样稿</title>
+<style>
+@font-face{font-family:Kai;src:url(../public/fonts/kai.ttf)}
+*{box-sizing:border-box}
+:root{--paper:#f8f5ee;--ink:#282623;--red:#a6382c;--jade:#234b48;--line:#ded7c7;--card:#fffdf8;--sub:#70685c;--gold:#996934;--book:Kai,KaiTi,serif}
+body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.6 system-ui,"Microsoft YaHei",sans-serif}
+button,input,label{cursor:pointer}button{font:inherit;color:inherit;background:transparent;border:0;min-height:44px;padding:0 14px;border-radius:5px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+button:hover:not(:disabled){background:#99693412}button:disabled{opacity:.48;cursor:default}
+header,main,footer{width:min(1020px,92%);margin:auto}
+header,header>div,footer,.top,.bottom,.steps,.pair,.options{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{padding:16px 0;border-bottom:1px solid var(--line)}
+header b{font:32px var(--book);letter-spacing:.1em}
+header img{width:32px}header span{padding-left:18px;border-left:1px solid var(--line);color:var(--sub)}
+label,footer,.sub{font-size:14px;color:var(--sub)}
+input{accent-color:var(--red);width:17px;height:17px;vertical-align:middle}
+main{display:grid;grid-template-columns:31% 1fr;gap:7%;padding:42px 22px 34px}
+.book{perspective:1200px}
+.faces{display:grid;transform-style:preserve-3d;transition:transform .36s cubic-bezier(.22,.65,.32,1)}
+.faces.revealed{transform:rotateY(180deg)}
+.face{grid-area:1/1;position:relative;isolation:isolate;overflow:hidden;backface-visibility:hidden;border-radius:10px;border:1px solid #cbb890;box-shadow:0 14px 28px -14px #47321645;background:var(--card);min-height:438px;text-align:center;padding:24px}
+.face:before{content:"";position:absolute;inset:7px;border:1px solid #bd9b675c;border-radius:5px;pointer-events:none;z-index:2}
+.back{transform:rotateY(180deg);display:flex;flex-direction:column;justify-content:center;align-items:center;padding:28px}
+.back p{margin:10px 0;font:20px/1.65 var(--book);text-align:left}
+.back h2{font-size:24px}.back hr{width:30%;border:0;border-top:1px solid var(--line)}
+.paint{position:absolute;bottom:0;left:0;width:100%;height:auto;z-index:-1;mask-image:linear-gradient(transparent 4%,#0003 21%,#000 49%)}
+.number{font:16px var(--book);letter-spacing:.1em;color:var(--gold)}
+h1,h2,h3,p{margin:0;font-weight:normal}
+h1{font:46px/1.35 var(--book);margin:9px 0 4px}
+h2{font:34px/1.45 var(--book)}h3{font:23px/1.4 var(--book)}
+.tag{font:19px var(--book);color:var(--jade);margin-top:20px}
+.front .gua{width:102px;margin:24px auto 18px}
+#flip{width:100%;margin-top:16px;border:1px solid #c3ae89;font:19px var(--book);color:var(--jade)}
+.top{margin-bottom:15px}.top span{color:var(--gold);font:16px var(--book)}
+.options{gap:0;border-bottom:1px solid var(--line);margin-bottom:20px}
+.options button{flex:1;border-radius:0;border-bottom:3px solid transparent;font:21px var(--book);padding:0}
+.options [aria-pressed=true]{border-color:var(--red);color:var(--red);background:#a6382c08}
+.pair{display:grid;grid-template-columns:1fr 50px 1fr;text-align:center;background:#efe9dc88;border:1px solid var(--line);padding:20px 14px;border-radius:8px}
+.gua{display:grid;gap:9px;width:min(55%,116px);margin:14px auto 18px}
+.yao{position:relative;display:flex;justify-content:space-between;color:var(--ink);height:10px}
+.yao:before,.yao:after{content:"";background:currentColor;width:44%}
+.yao.yang:before{width:100%}.yao.yang:after{display:none}
+.yao em{font:14px/1 var(--book);position:absolute;right:calc(100% + 9px);top:-2px;white-space:nowrap}
+.yao.hi{color:var(--red)}.hi em{font-weight:bold;text-decoration:underline;text-underline-offset:2px}
+.yao.empty{color:var(--sub)}.empty:before{width:100%;height:1px;background:transparent;border-top:1px dashed #b3a891;margin-top:4px}.empty:after{display:none}
+.yao.hi:before,.yao.hi:after{animation:ink .23s ease-out}
+@keyframes ink{from{transform:scaleX(.65);opacity:.35}}
+.spin{animation:turn .56s ease-in-out}
+@keyframes turn{from{transform:rotate(-180deg)}}
+.spin em{animation:hideLabel .56s}
+@keyframes hideLabel{from,to{opacity:0}}
+.arrow{color:var(--gold);font:32px var(--book)}
+.explain{min-height:121px;padding:18px 0}
+.steps{justify-content:start;gap:7px;margin-bottom:7px;color:var(--red);font-size:14px}
+.steps i{display:block;height:3px;width:23px;background:var(--line)}.steps i.on{background:var(--red)}
+#copy{font:20px/1.6 var(--book)}
+.bottom{gap:5px;justify-content:flex-start}
+.bottom button{padding:0 13px}.bottom .border{border:1px solid var(--line)}
+.primary,.primary:hover:not(:disabled){background:var(--jade);color:white}
+.bottom button:last-child{margin-left:auto;color:var(--red)}
+footer{padding:15px 0 24px;border-top:1px solid var(--line)}
+footer button{color:var(--red);white-space:nowrap}
+.quiet *{animation:none!important;transition:none!important}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-width:820px){
+main{gap:5%;padding:26px 0;grid-template-columns:32% 1fr}
+.face{padding:20px;min-height:390px}.back p{font-size:18px}h1{font-size:36px}
+.bottom button{padding:0 8px;font-size:14px}.pair{padding:16px 4px;grid-template-columns:1fr 24px 1fr}
+}
+@media(max-width:620px){
+header{padding:10px 0}header b{font-size:24px}header img{width:24px}header span{padding-left:10px;font-size:14px}header>div{gap:8px}
+main{display:block;padding:16px 0}h2{font-size:26px}
+.face{min-height:180px;padding:19px 17px}
+.front{display:grid;grid-template-columns:42% 58%;align-content:center;align-items:center}
+.front .gua{grid-area:1/1/5/2;width:74px;margin:auto;gap:6px}
+.front .gua .yao{height:7px}
+.front>:not(.gua,.paint){grid-column:2}
+.paint{width:54%;opacity:.22;mask-image:linear-gradient(90deg,#000,transparent)}
+h1{font-size:31px;margin:3px 0}.tag{font-size:16px;margin-top:6px}
+.back h2{font-size:19px}.back p{font-size:16px;line-height:1.45;margin:3px 0}.back hr{margin:4px 0}
+#flip{margin:8px 0 14px;font-size:17px}
+.top{margin-bottom:4px}.top span{font-size:14px}.options{margin-bottom:12px}.options button{font-size:18px}
+.gua{width:55%;gap:8px;margin:12px auto}.yao{height:8px}.yao em{font-size:12px;right:calc(100% + 5px)}
+h3{font-size:19px}.explain{min-height:106px;padding:12px 0}
+#copy{font-size:18px}.bottom button{padding:0 7px}
+footer{font-size:12px;gap:0}footer button{padding:0 4px}
+}
+</style>
+<header><div><img src="../public/seal.svg" alt=""><b>观象</b><span>卦牌研习</span></div>
+<label><input id="quiet" type="checkbox"> 减少动画</label></header>
+<main>
+<section class="book" aria-label="水雷屯卦牌">
+<div class="faces" id="faces">
+<div class="face front" id="front">
+<div class="number">第 03 卦</div>
+<h1>水雷屯</h1><p class="sub">上坎水 · 下震雷</p>
+<div id="print" class="gua" role="img" aria-label="自下而上，阳阴阴阴阳阴"></div>
+<p class="tag">破土之初，先安其根</p>
+<img class="paint" src="../public/images/03-sm.webp" alt="">
+</div>
+<div class="face back" id="back" aria-hidden="true">
+<h2>屯 · zhūn</h2>
+<span class="number">卦辞</span>
+<p>屯：元亨，利贞。勿用有攸往，利建侯。</p>
+<hr><span class="number">观象研读</span>
+<p>雷动水险，萌芽奋力破土的时刻，最需要可靠的支点。</p>
+</div>
+</div>
+<button id="flip" aria-pressed="false" aria-controls="faces">翻牌看卦义 ↻</button>
+</section>
+<section aria-label="推演示例">
+<div class="top"><h2>卦象如何变化</h2><span>以屯为例</span></div>
+<div class="options" role="group" aria-label="推演方式">
+<button>错卦</button><button>综卦</button><button>互卦</button><button>变卦</button>
+</div>
+<div class="pair">
+<div><p class="sub">本卦</p><div class="gua" id="source" role="img"></div><h3>03 水雷屯</h3></div>
+<div class="arrow" aria-hidden="true">→</div>
+<div><p class="sub" id="dest">取爻</p><div class="gua" id="target" role="img"></div><h3 id="answer"></h3></div>
+</div>
+<div class="explain" aria-live="polite" aria-atomic="true"><div class="steps" id="steps"></div><p id="copy"></p></div>
+<div class="bottom">
+<button id="prev" class="border">上一步</button><button id="next" class="primary">下一步</button>
+<button id="replay">重播</button><button id="skip">看结果</button>
+</div>
+</section>
+</main>
+<footer><span>交互样稿 · 只演示屯卦，变卦以初爻为例。操作不会保存。</span><button id="reset">恢复初始</button></footer>
+<script>
+// Fixed storyboard frames for one card, independent of the site.
+const $=id=>document.getElementById(id), tabs=[...document.querySelectorAll('.options button')];
+const scenes=[
+  [['100010','','','先看六爻原来的阴阳。每一爻位置不动，只换阴阳。'],
+   ['011010','123','123','初爻由阳变阴，二、三爻由阴变阳。下卦由震变巽。'],
+   ['011101','456','456','再把上三爻逐一反转。上离下巽，得到火风鼎。']],
+  [['100010','16','16','先找初爻和上爻。旋转后两者互换，阴阳本身不变。'],
+   ['010001','16','16','将卦画在纸面上转半圈。初爻移到最上方，得到山水蒙。']],
+  [['000---','234','123','取本卦的二、三、四爻，依次放在新卦下方。三爻皆阴，下卦为坤。'],
+   ['000001','345','456','再取三、四、五爻组成上卦艮。三爻和四爻各用两次，上艮下坤为剥。']],
+  [['100010','1','1','看最下方的初爻。这次只把这一爻由阳变阴，其余五爻保持原位。'],
+   ['000010','1','1','初爻变为阴爻，下卦由震变坤。上卦仍为坎，得到水地比。']]
+];
+const names=['50 火风鼎','04 山水蒙','23 山地剥','08 水地比'];
+const media=matchMedia('(prefers-reduced-motion: reduce)');
+let mode=2,step=0,flipped=false,timer;
+function draw(el,bits,lit,labels=true){
+  el.setAttribute('aria-label','自下而上，'+[...bits].map(b=>b==='-'?'待取':b==='1'?'阳':'阴').join('、'));
+  el.replaceChildren();
+  for(let i=5;i>=0;i--){
+    const row=document.createElement('span');
+    row.className='yao '+(bits[i]==='1'?'yang':bits[i]==='-'?'empty':'')+(lit.includes(String(i+1))?' hi':'');
+    if(labels){const tag=document.createElement('em');tag.textContent='初二三四五上'[i];row.append(tag)}
+    el.append(row)
+  }
+}
+function face(show){
+  flipped=show;
+  $('faces').classList.toggle('revealed',show);
+  $('flip').textContent=show?'翻回卦画 ↻':'翻牌看卦义 ↻';
+  $('flip').setAttribute('aria-pressed',String(show));
+  $('front').setAttribute('aria-hidden',String(show));
+  $('back').setAttribute('aria-hidden',String(!show));
+}
+function paint(turn=false){
+  clearTimeout(timer);
+  const sequence=scenes[mode],last=step===sequence.length-1;
+  const [bits,from,to,copy]=sequence[step];
+  tabs.forEach((t,i)=>t.setAttribute('aria-pressed',String(i===mode)));
+  $('target').classList.remove('spin');
+  draw($('source'),'100010',from);draw($('target'),bits,to);
+  if(turn&&mode===1&&last&&!$('quiet').checked&&!media.matches){
+    void $('target').offsetWidth;
+    $('target').classList.add('spin')
+  }
+  $('answer').textContent=last?names[mode]:mode===2?'下卦为坤':'观察爻位';
+  $('dest').textContent=last?'结果':'推演中';
+  $('copy').textContent=copy;
+  $('steps').innerHTML=sequence.map((_,i)=>i<=step?'<i class="on"></i>':'<i></i>').join('')+'第 '+(step+1)+' / '+sequence.length+' 步';
+  const focus=document.activeElement;
+  $('prev').disabled=step===0;$('next').disabled=last;$('skip').disabled=last;
+  if(focus.disabled) (last?$('prev'):$('next')).focus({preventScroll:true});
+}
+function quiet(){
+  document.body.classList.toggle('quiet',$('quiet').checked||media.matches);
+  clearTimeout(timer);$('target').classList.remove('spin')
+}
+$('target').onanimationend=e=>{if(e.animationName==='turn')$('target').classList.remove('spin')};
+tabs.forEach((t,i)=>t.onclick=()=>{mode=i;step=0;paint()});
+$('flip').onclick=()=>face(!flipped);
+$('prev').onclick=()=>{step--;paint()};
+$('next').onclick=()=>{step++;paint(true)};
+$('skip').onclick=()=>{step=scenes[mode].length-1;paint()};
+$('replay').onclick=()=>{
+  step=0;paint();
+  function advance(){step++;paint(true);if(step<scenes[mode].length-1)timer=setTimeout(advance,2400)}
+  if(!$('quiet').checked&&!media.matches)timer=setTimeout(advance,2400)
+};
+$('reset').onclick=()=>{mode=2;step=0;face(false);paint()};
+$('quiet').onchange=quiet;media.addEventListener('change',quiet);
+draw($('print'),'100010','',false);quiet();paint();
+</script>
+</html>
